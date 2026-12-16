@@ -95,6 +95,8 @@ class Routes {
   static const String spike = '/spike';
   static const String newTranscription = '/new';
   static const String data = '/data';
+  static const String record = '/record';
+  static const String settings = '/settings';
   static const String transcriptBase = '/transcript';
   static String transcript(String id) => '/transcript/$id';
 }

@@ -6,6 +6,7 @@ import '../../models/enums.dart';
 import '../../providers/auth_providers.dart';
 import '../../providers/db_providers.dart';
 import '../../providers/job_providers.dart';
+import '../../providers/library_providers.dart';
 import '../../providers/settings_provider.dart';
 import '../../providers/sync_providers.dart';
 import '../../utils/constants.dart';
@@ -24,7 +25,9 @@ class HomeScreen extends ConsumerWidget {
     final user = ref.watch(authStateProvider).value;
     final settings = ref.watch(settingsProvider);
     final notifier = ref.read(settingsProvider.notifier);
-    final transcripts = ref.watch(transcriptsStreamProvider).value ?? const [];
+    final query = ref.watch(libraryQueryProvider);
+    final transcripts = ref.watch(libraryListProvider).value ?? const [];
+    final results = query.hasText ? (ref.watch(librarySearchProvider).value ?? const []) : const [];
 
     return Scaffold(
       appBar: AppBar(title: const Text(AppConstants.appName)),
@@ -35,6 +38,8 @@ class HomeScreen extends ConsumerWidget {
           FilledButton(
               onPressed: () => context.push(Routes.newTranscription),
               child: const Text('New transcription')),
+          FilledButton(onPressed: () => context.push(Routes.record), child: const Text('Record')),
+          OutlinedButton(onPressed: () => context.push(Routes.settings), child: const Text('Settings')),
           OutlinedButton(onPressed: () => context.push(Routes.data), child: const Text('Data & sync')),
           OutlinedButton(onPressed: () => context.push(Routes.spike), child: const Text('Spike')),
           OutlinedButton(
@@ -57,7 +62,20 @@ class HomeScreen extends ConsumerWidget {
           ),
         ]),
         const Divider(),
-        if (transcripts.isEmpty) const Text('No transcripts yet'),
+        TextField(
+          decoration: const InputDecoration(labelText: 'Search transcripts'),
+          onChanged: ref.read(libraryQueryProvider.notifier).setText,
+        ),
+        if (query.hasText)
+          for (final r in results)
+            ListTile(
+              title: Text(r.transcript.title),
+              subtitle: Text(r.hits.map((h) => '[${formatTimestamp(h.startMs)}] ${h.highlighted}').join('\n')),
+              onTap: () => context.push(Routes.transcript(r.transcript.id)),
+            ),
+        if (query.hasText) const SizedBox.shrink() else const Divider(),
+        if (!query.hasText && transcripts.isEmpty) const Text('No transcripts yet'),
+        if (!query.hasText)
         for (final t in transcripts)
           ListTile(
             title: Text(t.title),

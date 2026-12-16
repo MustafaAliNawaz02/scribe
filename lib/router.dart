@@ -10,6 +10,8 @@ import 'screens/auth/register_screen.dart';
 import 'screens/debug/spike_screen.dart';
 import 'screens/debug/data_debug_screen.dart';
 import 'screens/home/home_screen.dart';
+import 'screens/jobs/record_screen.dart';
+import 'screens/settings/settings_screen.dart';
 import 'screens/jobs/new_transcription_screen.dart';
 import 'screens/jobs/transcript_detail_screen.dart';
 import 'screens/splash/splash_screen.dart';
@@ -58,6 +60,8 @@ GoRouter buildRouter() {
       GoRoute(path: Routes.forgot, builder: (_, _) => const ForgotPasswordScreen()),
       GoRoute(path: Routes.home, builder: (_, _) => const HomeScreen()),
       GoRoute(path: Routes.newTranscription, builder: (_, _) => const NewTranscriptionScreen()),
+      GoRoute(path: Routes.record, builder: (_, _) => const RecordScreen()),
+      GoRoute(path: Routes.settings, builder: (_, _) => const SettingsScreen()),
       GoRoute(path: Routes.data, builder: (_, _) => const DataDebugScreen()),
       GoRoute(
         path: '${Routes.transcriptBase}/:id',
