@@ -7,6 +7,7 @@ import '../../providers/db_providers.dart';
 import '../../providers/job_providers.dart';
 import '../../providers/transcript_providers.dart';
 import '../../utils/constants.dart';
+import '../../utils/formatters.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/sync_badge.dart';
 import '../../widgets/transcript_card.dart';
@@ -158,8 +159,9 @@ class _WeekSummary extends ConsumerWidget {
       child: Card(
         child: ListTile(
           leading: const Icon(Icons.insights),
-          title: Text('${minutes.round()} min transcribed this week'),
-          subtitle: Text('${totals.count} transcripts · ${totals.hours.toStringAsFixed(1)} h in total'),
+          title: Text('${formatDuration((minutes * 60000).round())} transcribed this week'),
+          subtitle: Text('${totals.count} transcript${totals.count == 1 ? '' : 's'} · '
+              '${formatDuration(totals.durationMs)} in total'),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => context.push(Routes.stats),
         ),
