@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(uid) { return request.auth != null && request.auth.uid == uid; }
+    match /users/{uid} {
+      allow read, write: if isOwner(uid);
+      match /transcripts/{tid} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && request.resource.data.title is string
+          && request.resource.data.title.size() > 0
+          && request.resource.data.title.size() <= 120;
+        match /{sub=**} { allow read, write: if isOwner(uid); }
+      }
+      match /folders/{id} { allow read, write: if isOwner(uid); }
+      match /presets/{id} { allow read, write: if isOwner(uid); }
+      // No catch-all match here: rules are OR-ed, so a wildcard would bypass the transcript validation above.
+    }
+  }
+}

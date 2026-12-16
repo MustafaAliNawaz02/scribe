@@ -86,3 +86,52 @@ class Routes {
   static const String home = '/home';
   static const String spike = '/spike';
 }
+
+class DataConstants {
+  const DataConstants._();
+
+  static const int folderNameMax = 40;
+  static const int presetNameMax = 40;
+  static const int presetBodyMin = 10;
+  static const int presetBodyMax = 4000;
+  static const int vocabularyHintMax = 500;
+  static const int folderColorCount = 8;
+  static const int segmentsPerChunkDoc = 400;
+  static const int firestoreBatchLimit = 500;
+  static const int previewChars = 280;
+  static const int schemaVersion = 1;
+  static const Duration remoteTimeout = Duration(seconds: 20);
+  static const int maxBackoffSeconds = 600;
+}
+
+/// Default prompt presets (PLAN.md section 9).
+class DefaultPresets {
+  const DefaultPresets._();
+
+  static const List<({String name, String body})> all = [
+    (
+      name: 'Summary',
+      body: 'Summarise the following transcript. Start with a 3-sentence overview, then list the key points as bullets. Keep names, numbers and technical terms exactly as written.'
+    ),
+    (
+      name: 'Study notes',
+      body: 'Turn this transcript into well-structured study notes: headings, bullet points, definitions of key terms, and any formulas or worked examples mentioned. Fix obvious transcription errors.'
+    ),
+    (
+      name: 'Flashcards',
+      body: "Create 15–25 question/answer flashcards covering the most important facts and concepts in this transcript. Format each as 'Q: …' then 'A: …'."
+    ),
+    (
+      name: 'Action items',
+      body: 'From this meeting transcript, list all decisions made, action items (with owner and deadline if mentioned), and open questions.'
+    ),
+    (
+      name: 'Explain simply',
+      body: 'Explain the content of this transcript in simple language for someone new to the topic. Use short paragraphs and concrete examples.'
+    ),
+    (
+      name: 'Clean transcript',
+      body: 'Rewrite this transcript as clean, readable paragraphs: remove filler words and false starts and fix punctuation, but do not summarise or drop any content.'
+    ),
+  ];
+}

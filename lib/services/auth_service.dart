@@ -5,6 +5,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import '../utils/constants.dart';
 import '../utils/error_mapper.dart';
 import '../utils/logger.dart';
+import 'firestore_service.dart';
 import 'settings_service.dart';
 
 /// Email/password and Google authentication on top of Firebase Auth.
@@ -27,6 +28,7 @@ class AuthService {
         email: email.trim(), password: password);
     await cred.user!.updateDisplayName(name.trim());
     await _createUserDoc(cred.user!, name.trim());
+    await _seedPresets(cred.user!.uid);
     await _settings.setRememberMe(true);
   }
 
@@ -54,6 +56,7 @@ class AuthService {
       final user = cred.user!;
       if (cred.additionalUserInfo?.isNewUser ?? false) {
         await _createUserDoc(user, user.displayName ?? '');
+        await _seedPresets(user.uid);
       }
       await _settings.setRememberMe(rememberMe);
       return true;
@@ -73,6 +76,16 @@ class AuthService {
       }
     }
     await _auth.signOut();
+  }
+
+  /// Seeds the default prompt presets in Firestore; the pull listener copies
+  /// them into the local database.
+  Future<void> _seedPresets(String uid) async {
+    try {
+      await FirestoreService(uid, _db).seedDefaultPresets();
+    } catch (e) {
+      Log.e(_tag, 'Could not seed presets', e);
+    }
   }
 
   Future<void> _createUserDoc(User user, String name) =>

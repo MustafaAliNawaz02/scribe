@@ -1,0 +1,106 @@
+CREATE TABLE folders (
+  id TEXT NOT NULL PRIMARY KEY,
+  name TEXT NOT NULL,
+  color INTEGER NOT NULL,
+  vocabulary_hint TEXT,
+  default_language TEXT,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+
+CREATE TABLE transcripts (
+  id TEXT NOT NULL PRIMARY KEY,
+  title TEXT NOT NULL,
+  folder_id TEXT REFERENCES folders (id) ON DELETE SET NULL,
+  tags TEXT NOT NULL DEFAULT '[]',
+  source_type TEXT NOT NULL,
+  original_file_name TEXT NOT NULL,
+  original_media_path TEXT,
+  audio_path TEXT,
+  is_video INTEGER NOT NULL DEFAULT 0,
+  duration_ms INTEGER,
+  file_size_bytes INTEGER NOT NULL,
+  language TEXT NOT NULL DEFAULT 'auto',
+  detected_language TEXT,
+  vocabulary_hint TEXT,
+  status TEXT NOT NULL,
+  progress REAL NOT NULL DEFAULT 0,
+  status_message TEXT,
+  chunk_count INTEGER NOT NULL DEFAULT 0,
+  chunks_done INTEGER NOT NULL DEFAULT 0,
+  resume_at INTEGER,
+  full_text TEXT NOT NULL DEFAULT '',
+  word_count INTEGER NOT NULL DEFAULT 0,
+  is_favorite INTEGER NOT NULL DEFAULT 0,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+
+CREATE TABLE segments (
+  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  transcript_id TEXT NOT NULL REFERENCES transcripts (id) ON DELETE CASCADE,
+  idx INTEGER NOT NULL,
+  chunk_index INTEGER NOT NULL,
+  start_ms INTEGER NOT NULL,
+  end_ms INTEGER NOT NULL,
+  text TEXT NOT NULL,
+  edited INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE INDEX segments_by_transcript ON segments (transcript_id, idx);
+
+CREATE VIRTUAL TABLE segments_fts USING fts5 (
+  text,
+  content='segments',
+  content_rowid='id',
+  tokenize='unicode61'
+);
+
+CREATE TRIGGER segments_ai AFTER INSERT ON segments BEGIN
+  INSERT INTO segments_fts (rowid, text) VALUES (new.id, new.text);
+END;
+
+CREATE TRIGGER segments_ad AFTER DELETE ON segments BEGIN
+  INSERT INTO segments_fts (segments_fts, rowid, text) VALUES ('delete', old.id, old.text);
+END;
+
+CREATE TRIGGER segments_au AFTER UPDATE ON segments BEGIN
+  INSERT INTO segments_fts (segments_fts, rowid, text) VALUES ('delete', old.id, old.text);
+  INSERT INTO segments_fts (rowid, text) VALUES (new.id, new.text);
+END;
+
+CREATE TABLE attachments (
+  id TEXT NOT NULL PRIMARY KEY,
+  transcript_id TEXT NOT NULL REFERENCES transcripts (id) ON DELETE CASCADE,
+  local_path TEXT,
+  storage_path TEXT NOT NULL,
+  download_url TEXT,
+  caption TEXT,
+  width INTEGER,
+  height INTEGER,
+  size_bytes INTEGER,
+  upload_state TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+
+CREATE TABLE prompt_presets (
+  id TEXT NOT NULL PRIMARY KEY,
+  name TEXT NOT NULL,
+  body TEXT NOT NULL,
+  sort_order INTEGER NOT NULL,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+
+CREATE TABLE outbox (
+  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  entity_type TEXT NOT NULL,
+  entity_id TEXT NOT NULL,
+  op TEXT NOT NULL,
+  extra TEXT,
+  created_at INTEGER NOT NULL,
+  attempts INTEGER NOT NULL DEFAULT 0,
+  next_attempt_at INTEGER NOT NULL DEFAULT 0,
+  last_error TEXT,
+  UNIQUE (entity_type, entity_id)
+);

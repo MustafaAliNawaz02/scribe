@@ -1,0 +1,28 @@
+{
+  "users/{uid}": {
+    "displayName": "Ada Lovelace", "email": "ada@example.com", "photoUrl": null,
+    "photoStoragePath": null, "fcmTokens": ["<token>"], "createdAt": "Timestamp", "updatedAt": "Timestamp"
+  },
+  "users/{uid}/folders/{folderId}": {
+    "name": "Physics", "color": 2, "vocabularyHint": "Maxwell, eigenvalue",
+    "defaultLanguage": "en", "createdAt": "Timestamp", "updatedAt": "Timestamp"
+  },
+  "users/{uid}/presets/{presetId}": {
+    "name": "Summary", "body": "Summarise the following transcript...", "sortOrder": 0,
+    "createdAt": "Timestamp", "updatedAt": "Timestamp"
+  },
+  "users/{uid}/transcripts/{transcriptId}": {
+    "title": "Lecture 3", "folderId": "<folderId or null>", "tags": ["exam"], "sourceType": "videoFile",
+    "originalFileName": "lecture3.mp4", "isVideo": true, "durationMs": 3600000, "fileSizeBytes": 250000000,
+    "language": "auto", "detectedLanguage": "english", "vocabularyHint": null, "wordCount": 9000,
+    "preview": "First 280 characters of the transcript...", "isFavorite": false, "segmentChunkCount": 3,
+    "schemaVersion": 1, "createdAt": "Timestamp", "updatedAt": "Timestamp"
+  },
+  "users/{uid}/transcripts/{transcriptId}/segmentChunks/000": {
+    "index": 0, "segments": [{ "s": 0, "e": 4200, "t": "Hello and welcome.", "ed": false }]
+  },
+  "users/{uid}/transcripts/{transcriptId}/attachments/{attachmentId}": {
+    "storagePath": "<uid>/transcripts/<tid>/<aid>.jpg", "downloadUrl": "https://<project>.supabase.co/storage/v1/object/public/attachments/...",
+    "caption": "Whiteboard", "width": 1080, "height": 1440, "sizeBytes": 240000, "createdAt": "Timestamp"
+  }
+}

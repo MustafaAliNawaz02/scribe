@@ -1,1 +1,5 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"scribe-97e6a","appId":"1:718989186126:android:8b739cc6f2f6b6843b1f1f","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"scribe-97e6a","configurations":{"android":"1:718989186126:android:8b739cc6f2f6b6843b1f1f"}}}}}}
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  }
+}

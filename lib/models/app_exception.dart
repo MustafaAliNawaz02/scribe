@@ -52,3 +52,12 @@ class MediaProcessingException extends AppException {
 class CancelledException extends AppException {
   const CancelledException() : super('Cancelled');
 }
+
+/// A user-input problem; [message] is safe to show directly.
+class ValidationException extends AppException {
+  const ValidationException(super.message);
+}
+
+class StorageFullException extends AppException {
+  const StorageFullException() : super('Not enough storage space on your phone.');
+}
