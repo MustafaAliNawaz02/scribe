@@ -36,6 +36,9 @@ jobs:
           else
             echo "::warning::DEBUG_KEYSTORE_B64 not set; APK is signed with a fresh key"
           fi
+      # gradle.properties points java.io.tmpdir at the dev PC's D: drive.
+      - name: Drop Windows-only Gradle settings
+        run: sed -i 's# -Djava.io.tmpdir=[^ ]*##' android/gradle.properties
       - run: flutter pub get
       - run: dart run build_runner build --delete-conflicting-outputs
       - run: >
