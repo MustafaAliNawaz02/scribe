@@ -38,3 +38,47 @@ class FilterConstants {
   static const double lowLogProbThreshold = -1.0;
   static const int maxIdenticalRun = 3;
 }
+
+class PrefKeys {
+  const PrefKeys._();
+
+  static const String themeMode = 'theme_mode';
+  static const String fontScale = 'font_scale';
+  static const String rememberMe = 'remember_me';
+  static const String rememberedEmail = 'remembered_email';
+}
+
+class AuthConstants {
+  const AuthConstants._();
+
+  /// Web OAuth client id (public) from google-services.json; needed by
+  /// google_sign_in v7 on Android to obtain an ID token for Firebase.
+  static const String googleServerClientId =
+      '718989186126-i6bc0etj6gfbjds6k6i6dst314f9t3c0.apps.googleusercontent.com';
+  static const int minPasswordLength = 8;
+  static const int maxPasswordLength = 64;
+  static const int minNameLength = 2;
+  static const int maxNameLength = 50;
+  static const String usersCollection = 'users';
+}
+
+class UiConstants {
+  const UiConstants._();
+
+  static const double pagePadding = 24;
+  static const double fieldGap = 16;
+  static const double minFontScale = 0.8;
+  static const double maxFontScale = 1.4;
+  static const double defaultFontScale = 1.0;
+}
+
+class Routes {
+  const Routes._();
+
+  static const String splash = '/splash';
+  static const String login = '/login';
+  static const String register = '/register';
+  static const String forgot = '/forgot-password';
+  static const String home = '/home';
+  static const String spike = '/spike';
+}
