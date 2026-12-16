@@ -51,3 +51,4 @@ dart_defines.json
 android/key.properties
 *.jks
 .env
+firebase-debug.log

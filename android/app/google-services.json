@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "718989186126",
+    "project_id": "scribe-97e6a",
+    "storage_bucket": "scribe-97e6a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:718989186126:android:8b739cc6f2f6b6843b1f1f",
+        "android_client_info": {
+          "package_name": "com.scribe.scribe"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "718989186126-h1mh2vs162mfs5hs2fg1rv7bmrfoug3c.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.scribe.scribe",
+            "certificate_hash": "ae2c06bef45d19395d832d9f579352bc9f1fec96"
+          }
+        },
+        {
+          "client_id": "718989186126-i6bc0etj6gfbjds6k6i6dst314f9t3c0.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCwu9202Hir0IuVVG5UnZy7JXEYcS7io4I"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "718989186126-i6bc0etj6gfbjds6k6i6dst314f9t3c0.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
