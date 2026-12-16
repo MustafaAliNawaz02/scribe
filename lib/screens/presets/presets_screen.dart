@@ -59,10 +59,11 @@ class PresetsScreen extends ConsumerWidget {
           return ReorderableListView.builder(
             padding: const EdgeInsets.only(bottom: 88),
             itemCount: list.length,
-            onReorder: (from, to) {
+            // newIndex is already adjusted for the removed item.
+            onReorderItem: (from, to) {
               final ordered = [...list];
               final item = ordered.removeAt(from);
-              ordered.insert(to > from ? to - 1 : to, item);
+              ordered.insert(to, item);
               ref.read(presetRepositoryProvider).reorder(ordered);
             },
             itemBuilder: (_, i) {

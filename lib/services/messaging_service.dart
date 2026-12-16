@@ -7,6 +7,10 @@ import '../utils/constants.dart';
 import '../utils/logger.dart';
 import 'notification_service.dart';
 
+/// Uses the FCM token API (deprecated in firebase_messaging 17 in favour of
+/// FID registration, which needs a manifest flag and disables tokens). Tokens
+/// are what Firebase Console's "Send test message" expects, so we keep them.
+///
 /// Firebase Cloud Messaging: stores this device's token on `users/{uid}`,
 /// shows foreground messages as local notifications and routes taps.
 ///
@@ -40,6 +44,7 @@ class MessagingService {
     try {
       await _messaging.requestPermission();
       if (enabled) await _saveToken();
+      // ignore: deprecated_member_use
       _subs.add(_messaging.onTokenRefresh.listen((t) {
         token = t;
         if (enabled) unawaited(_addToken(t));
@@ -68,6 +73,7 @@ class MessagingService {
       if (enabled) {
         await _saveToken();
       } else {
+        // ignore: deprecated_member_use
         final t = token ?? await _messaging.getToken();
         if (t != null && _uid != null) {
           await _userDoc(_uid!).set({
@@ -81,6 +87,7 @@ class MessagingService {
   }
 
   Future<void> _saveToken() async {
+    // ignore: deprecated_member_use
     final t = await _messaging.getToken();
     token = t;
     if (t != null) await _addToken(t);
