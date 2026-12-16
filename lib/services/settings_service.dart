@@ -2,6 +2,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../utils/app_theme.dart';
 import '../utils/constants.dart';
 
 /// Typed wrapper around SharedPreferences.
@@ -69,6 +70,10 @@ class SettingsService {
 
   Future<void> setThemeMode(ThemeMode m) =>
       _prefs.setString(PrefKeys.themeMode, m.name);
+
+  AppPalette get palette => AppPalette.parse(_prefs.getString(PrefKeys.palette));
+
+  Future<void> setPalette(AppPalette p) => _prefs.setString(PrefKeys.palette, p.name);
 
   double get fontScale =>
       _prefs.getDouble(PrefKeys.fontScale) ?? UiConstants.defaultFontScale;

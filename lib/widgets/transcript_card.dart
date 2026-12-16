@@ -44,7 +44,7 @@ class TranscriptCard extends ConsumerWidget {
               IconButton(
                 tooltip: t.isFavorite ? 'Remove from favourites' : 'Add to favourites',
                 icon: Icon(t.isFavorite ? Icons.star : Icons.star_border),
-                color: t.isFavorite ? Colors.amber.shade700 : null,
+                color: t.isFavorite ? Theme.of(context).colorScheme.tertiary : null,
                 onPressed: () =>
                     ref.read(transcriptRepositoryProvider).setFavorite(t.id, !t.isFavorite),
               ),

@@ -7,6 +7,7 @@ import '../../providers/auth_providers.dart';
 import '../../providers/settings_provider.dart';
 import '../../providers/shell_providers.dart';
 import '../../providers/transcript_providers.dart';
+import '../../utils/app_theme.dart';
 import '../../utils/constants.dart';
 import '../../utils/error_mapper.dart';
 import '../../utils/validators.dart';
@@ -117,6 +118,28 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ],
             selected: {app.themeMode},
             onSelectionChanged: (v) => ref.read(settingsProvider.notifier).setThemeMode(v.first),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(UiConstants.fieldGap, LayoutConstants.gap, UiConstants.fieldGap, 0),
+          child: Text('Colour theme', style: Theme.of(context).textTheme.bodyLarge),
+        ),
+        SizedBox(
+          height: 84,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: UiConstants.fieldGap, vertical: LayoutConstants.gap),
+            children: [
+              for (final p in AppPalette.values)
+                Padding(
+                  padding: const EdgeInsets.only(right: UiConstants.fieldGap),
+                  child: _PaletteSwatch(
+                    palette: p,
+                    selected: app.palette == p,
+                    onTap: () => ref.read(settingsProvider.notifier).setPalette(p),
+                  ),
+                ),
+            ],
           ),
         ),
         ListTile(
@@ -268,6 +291,50 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           onTap: _signOut,
         ),
       ]),
+    );
+  }
+}
+
+/// Circle preview of a palette: background half + accent half.
+class _PaletteSwatch extends StatelessWidget {
+  const _PaletteSwatch({required this.palette, required this.selected, required this.onTap});
+  final AppPalette palette;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = palette.scheme(Theme.of(context).brightness);
+    final outline = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: '${palette.label} theme',
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: onTap,
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: selected ? outline.primary : outline.outlineVariant,
+                width: selected ? 3 : 1,
+              ),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                stops: const [0.5, 0.5],
+                colors: [scheme.surfaceContainerHigh, scheme.primary],
+              ),
+            ),
+          ),
+          const SizedBox(height: LayoutConstants.smallGap),
+          Text(palette.label, style: Theme.of(context).textTheme.labelSmall),
+        ]),
+      ),
     );
   }
 }

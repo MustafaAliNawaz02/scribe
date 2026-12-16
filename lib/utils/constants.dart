@@ -45,6 +45,7 @@ class PrefKeys {
   const PrefKeys._();
 
   static const String themeMode = 'theme_mode';
+  static const String palette = 'color_palette';
   static const String fontScale = 'transcript_font_scale';
   static const String rememberMe = 'remember_me';
   static const String rememberedEmail = 'remembered_email';
@@ -81,7 +82,6 @@ class UiConstants {
   static const double minFontScale = 0.85;
   static const double maxFontScale = 1.5;
   static const double defaultFontScale = 1.0;
-  static const Color seedColor = Color(0xFF6D4AFF);
 }
 
 class Routes {
@@ -141,15 +141,16 @@ class LayoutConstants {
 class FolderColors {
   const FolderColors._();
 
+  // Solarized accents.
   static const List<Color> all = [
-    Color(0xFF6D4AFF),
-    Color(0xFF2E7D32),
-    Color(0xFF1565C0),
-    Color(0xFFC62828),
-    Color(0xFFEF6C00),
-    Color(0xFF00838F),
-    Color(0xFFAD1457),
-    Color(0xFF5D4037),
+    Color(0xFF268BD2), // blue
+    Color(0xFF2AA198), // cyan
+    Color(0xFF859900), // green
+    Color(0xFFB58900), // yellow
+    Color(0xFFCB4B16), // orange
+    Color(0xFFDC322F), // red
+    Color(0xFFD33682), // magenta
+    Color(0xFF6C71C4), // violet
   ];
 
   static Color of(int index) => all[index.clamp(0, all.length - 1)];

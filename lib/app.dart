@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'providers/settings_provider.dart';
 import 'router.dart';
+import 'utils/app_theme.dart';
 import 'utils/constants.dart';
 
 class ScribeApp extends ConsumerStatefulWidget {
@@ -23,9 +24,8 @@ class _ScribeAppState extends ConsumerState<ScribeApp> {
       title: AppConstants.appName,
       routerConfig: _router,
       themeMode: settings.themeMode,
-      theme: ThemeData(colorSchemeSeed: UiConstants.seedColor),
-      darkTheme: ThemeData(
-          colorSchemeSeed: UiConstants.seedColor, brightness: Brightness.dark),
+      theme: buildTheme(settings.palette, Brightness.light),
+      darkTheme: buildTheme(settings.palette, Brightness.dark),
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(context)
             .copyWith(textScaler: TextScaler.linear(settings.fontScale)),
