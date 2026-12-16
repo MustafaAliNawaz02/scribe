@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -30,10 +32,30 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     (icon: Icons.settings_outlined, selected: Icons.settings, label: 'Settings'),
   ];
 
+  StreamSubscription<String>? _widgetTaps;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) => _bootstrap());
+    // Mirror the library onto the home-screen widget.
+    ref.listenManual(transcriptsStreamProvider, (_, next) {
+      final list = next.value;
+      if (list != null) ref.read(widgetSyncProvider).push(list);
+    }, fireImmediately: true);
+  }
+
+  @override
+  void dispose() {
+    _widgetTaps?.cancel();
+    super.dispose();
+  }
+
+  /// Home-screen widget tap: tabs switch branch, everything else opens on top.
+  void _openWidgetRoute(String route) {
+    if (!mounted) return;
+    const tabs = {Routes.home, Routes.library, Routes.record, Routes.settings};
+    tabs.contains(route) ? context.go(route) : context.push(route);
   }
 
   Future<void> _bootstrap() async {
@@ -43,6 +65,11 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     notifications.onTap = _openPayload;
     final launch = await notifications.launchPayload();
     if (launch != null) _openPayload(launch);
+
+    final widgetSync = ref.read(widgetSyncProvider);
+    _widgetTaps = widgetSync.taps.listen(_openWidgetRoute);
+    final fromWidget = await widgetSync.initialRoute();
+    if (fromWidget != null) _openWidgetRoute(fromWidget);
 
     await ref.read(shareIntakeProvider).start((path) {
       if (mounted) context.push(Routes.newWithFile(path, 'shared'));

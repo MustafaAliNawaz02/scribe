@@ -22,7 +22,7 @@ Flutter + Firebase (Auth, Firestore, Cloud Messaging) · Groq Whisper for transc
 | 6 | **Search & filter** | ✅ | Real-time full-text search (SQLite FTS5) with highlighted hits; filters: folder, tags, type, status, favourites, date range; 6 sort options; clear-all + active filter count. |
 | 7 | **Errors & validation** | ✅ | Validated forms (email, password strength, lengths, tags), offline detection, friendly Firebase/HTTP error messages, snackbars/dialogs, try/catch + logging. |
 | 8 | **Settings & profile** | ⚠️ | Profile: name, email change, avatar upload. Settings: dark/light/system, 6 colour themes, text size, default language, notifications, timestamps, follow playback… persisted with `shared_preferences`. About (version), privacy, logout. Account deletion (optional) not done. |
-| — | **Advanced (need 2)** | ✅ | Push notifications (FCM + local, tap handling, setting) · Data visualisation (`fl_chart` Insights) · Audio/Video (recording, player with speed/seek, video playback) · Social sharing (`share_plus`, TXT/MD/PDF/SRT/VTT export) · Offline mode. |
+| — | **Advanced (need 2)** | ✅ | Home-screen widget (latest transcript, Record/Import) · Push notifications (FCM + local, tap handling, setting) · Data visualisation (`fl_chart` Insights) · Audio/Video (recording, player with speed/seek, video playback) · Social sharing (`share_plus`, TXT/MD/PDF/SRT/VTT export) · Offline mode. |
 | — | **Code quality** | ✅ | `models/ screens/ widgets/ services/ utils/`, constants file, Riverpod state management, `flutter analyze` clean, unit tests, CI on every push. |
 | — | **Deliverables** | ⚠️ | Source ✅ · APK ✅ (GitHub Releases) · README ✅ · Firestore schema ✅ (`docs/firestore_schema.json`) · screenshots, demo video, test report, slides ❌ still to do. |
 
@@ -62,7 +62,7 @@ CI builds an APK on any push whose commit message contains `[apk]` (secrets `DAR
 flutter_riverpod · go_router · drift · firebase_auth · cloud_firestore · firebase_messaging · google_sign_in ·
 http · ffmpeg_kit_flutter_new_audio · record · just_audio · video_player · image_picker · flutter_image_compress ·
 supabase_flutter · cached_network_image · photo_view · fl_chart · share_plus · pdf · receive_sharing_intent ·
-flutter_local_notifications · flutter_foreground_task · connectivity_plus · shared_preferences · package_info_plus
+flutter_local_notifications · home_widget · flutter_foreground_task · connectivity_plus · shared_preferences · package_info_plus
 
 ## Known issues / limitations
 
@@ -73,7 +73,7 @@ flutter_local_notifications · flutter_foreground_task · connectivity_plus · s
 
 ## Future enhancements
 
-Speaker labels, on-device transcription, account deletion, iOS build, home-screen widget for quick recording.
+Speaker labels, on-device transcription, account deletion, iOS build.
 
 ## Credits
 

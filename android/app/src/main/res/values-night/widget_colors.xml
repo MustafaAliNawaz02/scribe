@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home-screen widget, Solarized dark -->
+    <color name="w_bg">#002B36</color>
+    <color name="w_card">#073642</color>
+    <color name="w_stroke">#0F4452</color>
+    <color name="w_text">#EEE8D5</color>
+    <color name="w_muted">#93A1A1</color>
+    <color name="w_accent">#268BD2</color>
+    <color name="w_on_accent">#FDF6E3</color>
+</resources>

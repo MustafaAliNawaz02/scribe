@@ -73,6 +73,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         destructive: false);
     if (!ok) return;
     try {
+      await ref.read(widgetSyncProvider).clear();
       await ref.read(authServiceProvider).signOut();
     } catch (e) {
       if (mounted) showSnack(context, friendlyError(e));

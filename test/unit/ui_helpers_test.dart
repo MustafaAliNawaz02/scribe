@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:scribe/models/segment.dart';
 import 'package:scribe/screens/library/library_screen.dart';
 import 'package:scribe/services/repositories/profile_repository.dart';
+import 'package:scribe/services/widget_sync_service.dart';
 import 'package:scribe/utils/segment_utils.dart';
 import 'package:scribe/utils/validators.dart';
 import 'package:scribe/widgets/transcript_actions.dart';
@@ -61,6 +62,30 @@ void main() {
     test('ignores other URLs', () {
       expect(ProfileRepository.storagePathFromUrl('https://lh3.googleusercontent.com/a/abc'), isNull);
       expect(ProfileRepository.storagePathFromUrl(null), isNull);
+    });
+  });
+
+  group('WidgetSyncService', () {
+    test('routeOf reads app routes only', () {
+      expect(WidgetSyncService.routeOf(Uri.parse('scribe://widget?route=%2Frecord')), '/record');
+      expect(WidgetSyncService.routeOf(Uri.parse('scribe://widget?route=https://x.com')), isNull);
+      expect(WidgetSyncService.routeOf(null), isNull);
+    });
+
+    test('timeAgo', () {
+      final now = DateTime(2026, 1, 10, 12);
+      int ago(Duration d) => now.subtract(d).millisecondsSinceEpoch;
+      expect(WidgetSyncService.timeAgo(ago(const Duration(seconds: 20)), now), 'just now');
+      expect(WidgetSyncService.timeAgo(ago(const Duration(minutes: 5)), now), '5m ago');
+      expect(WidgetSyncService.timeAgo(ago(const Duration(hours: 3)), now), '3h ago');
+      expect(WidgetSyncService.timeAgo(ago(const Duration(days: 1, hours: 2)), now), 'yesterday');
+      expect(WidgetSyncService.timeAgo(ago(const Duration(days: 4)), now), '4d ago');
+    });
+
+    test('empty library shows the get-started text', () {
+      final data = WidgetSyncService.summarize(const [], DateTime(2026));
+      expect(data['title'], 'No transcripts yet');
+      expect(data['week'], 'Nothing this week');
     });
   });
 }
