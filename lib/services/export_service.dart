@@ -200,7 +200,7 @@ class ExportService {
     final arabic = await _loadFont(ExportConstants.fontArabicAsset);
     final theme = base == null
         ? pw.ThemeData()
-        : pw.ThemeData.withFont(base: base, fontFallback: [if (arabic != null) arabic]);
+        : pw.ThemeData.withFont(base: base, fontFallback: [?arabic]);
     final doc = pw.Document();
     doc.addPage(pw.MultiPage(
       pageFormat: PdfPageFormat.a4,

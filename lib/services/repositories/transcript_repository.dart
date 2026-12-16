@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:uuid/uuid.dart';
 
 import '../../models/app_exception.dart';
-import '../../models/enums.dart';
 import '../../models/segment.dart';
 import '../../models/transcript.dart';
 import '../../utils/validators.dart';

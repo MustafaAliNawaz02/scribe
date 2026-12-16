@@ -266,7 +266,7 @@ class TranscriptionJobService {
       await dao.updateFields(id, {'duration_ms': durationMs});
     }
 
-    final chunks = await media.split(audio, await _chunkDir(id), durationMs: durationMs!);
+    final chunks = await media.split(audio, await _chunkDir(id), durationMs: durationMs);
     _checkCancelled(id);
     await dao.updateFields(id, {'chunk_count': chunks.length});
     return chunks;

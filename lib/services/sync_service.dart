@@ -4,7 +4,6 @@ import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-import '../models/enums.dart';
 import '../models/outbox_item.dart';
 import '../models/sync_status.dart';
 import '../models/transcript.dart';
