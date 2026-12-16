@@ -9,10 +9,13 @@ plugins {
 
 android {
     namespace = "com.scribe.scribe"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications, permission_handler and androidx.core 1.19 need 37.
+    compileSdk = 37
     ndkVersion = "27.1.12297006"
 
     compileOptions {
+        // Required by flutter_local_notifications.
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -49,4 +52,8 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }
