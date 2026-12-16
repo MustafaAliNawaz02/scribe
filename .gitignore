@@ -52,3 +52,5 @@ android/key.properties
 *.jks
 .env
 firebase-debug.log
+
+android/.kotlin/

@@ -1,3 +1,5 @@
+import 'package:material_ui/material_ui.dart' show Color;
+
 /// App-wide constants. Keep magic numbers and strings out of widgets.
 class AppConstants {
   const AppConstants._();
@@ -59,6 +61,7 @@ class AuthConstants {
   static const int maxPasswordLength = 64;
   static const int minNameLength = 2;
   static const int maxNameLength = 50;
+  static const int resetCooldownSeconds = 60;
   static const String usersCollection = 'users';
 }
 
@@ -70,6 +73,7 @@ class UiConstants {
   static const double minFontScale = 0.8;
   static const double maxFontScale = 1.4;
   static const double defaultFontScale = 1.0;
+  static const Color seedColor = Color(0xFF6D4AFF);
 }
 
 class Routes {
