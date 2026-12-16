@@ -45,13 +45,17 @@ class PrefKeys {
   const PrefKeys._();
 
   static const String themeMode = 'theme_mode';
-  static const String fontScale = 'font_scale';
+  static const String fontScale = 'transcript_font_scale';
   static const String rememberMe = 'remember_me';
   static const String rememberedEmail = 'remembered_email';
-  static const String groqKeyOverride = 'groq_key_override';
+  static const String groqKeyOverride = 'groq_api_key';
   static const String keepOriginalVideo = 'keep_original_video';
   static const String defaultLanguage = 'default_language';
   static const String notificationsEnabled = 'notifications_enabled';
+  static const String defaultVocabHint = 'default_vocab_hint';
+  static const String showTimestamps = 'show_timestamps';
+  static const String autoScrollTranscript = 'auto_scroll_transcript';
+  static const String sendToAiMaxChars = 'send_to_ai_max_chars';
 }
 
 class AuthConstants {
@@ -74,8 +78,8 @@ class UiConstants {
 
   static const double pagePadding = 24;
   static const double fieldGap = 16;
-  static const double minFontScale = 0.8;
-  static const double maxFontScale = 1.4;
+  static const double minFontScale = 0.85;
+  static const double maxFontScale = 1.5;
   static const double defaultFontScale = 1.0;
   static const Color seedColor = Color(0xFF6D4AFF);
 }
@@ -149,9 +153,9 @@ class JobConstants {
 
   static const double prepareProgressShare = 0.15;
   static const int foregroundServiceId = 256;
-  static const String foregroundChannelId = 'scribe_transcription';
+  static const String foregroundChannelId = 'job_progress';
   static const String foregroundChannelName = 'Transcription progress';
-  static const String resultChannelId = 'scribe_results';
+  static const String resultChannelId = 'transcription_status';
   static const String resultChannelName = 'Transcription results';
   static const String payloadTranscriptPrefix = 'transcript:';
   static const Duration rateLimitPoll = Duration(seconds: 1);
@@ -165,4 +169,14 @@ class MediaExtensions {
     'mp4', 'mov', 'mkv', 'webm',
   ];
   static const Set<String> video = {'mp4', 'mov', 'mkv', 'webm', '3gp'};
+}
+
+class ExportConstants {
+  const ExportConstants._();
+
+  static const int srtLineWidth = 42;
+  static const int srtMaxLines = 2;
+  static const String fontSansAsset = 'assets/fonts/NotoSans-Regular.ttf';
+  static const String fontArabicAsset = 'assets/fonts/NotoNaskhArabic-Regular.ttf';
+  static const int minSendMaxChars = 5000;
 }

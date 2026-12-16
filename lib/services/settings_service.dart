@@ -39,6 +39,23 @@ class SettingsService {
 
   Future<void> setDefaultLanguage(String v) => _prefs.setString(PrefKeys.defaultLanguage, v);
 
+  String get defaultVocabHint => _prefs.getString(PrefKeys.defaultVocabHint) ?? '';
+
+  Future<void> setDefaultVocabHint(String v) => _prefs.setString(PrefKeys.defaultVocabHint, v);
+
+  bool get showTimestamps => _prefs.getBool(PrefKeys.showTimestamps) ?? true;
+
+  Future<void> setShowTimestamps(bool v) => _prefs.setBool(PrefKeys.showTimestamps, v);
+
+  bool get autoScrollTranscript => _prefs.getBool(PrefKeys.autoScrollTranscript) ?? true;
+
+  Future<void> setAutoScrollTranscript(bool v) => _prefs.setBool(PrefKeys.autoScrollTranscript, v);
+
+  /// Max characters per Send-to-AI part (min 5000).
+  int get sendToAiMaxChars => (_prefs.getInt(PrefKeys.sendToAiMaxChars) ?? 100000).clamp(5000, 1 << 30);
+
+  Future<void> setSendToAiMaxChars(int v) => _prefs.setInt(PrefKeys.sendToAiMaxChars, v);
+
   bool get notificationsEnabled => _prefs.getBool(PrefKeys.notificationsEnabled) ?? true;
 
   Future<void> setNotificationsEnabled(bool v) =>
