@@ -15,6 +15,7 @@ import '../../services/recorder_service.dart';
 import '../../utils/error_mapper.dart';
 import '../../utils/formatters.dart';
 import '../../utils/constants.dart';
+import '../../widgets/dialogs.dart';
 
 /// Bare recorder: timer, level, pause/resume, stop -> transcribes immediately.
 class RecordScreen extends ConsumerStatefulWidget {
@@ -94,34 +95,107 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
             sourceType: SourceType.recording,
             language: ref.read(settingsServiceProvider).defaultLanguage,
           );
-      if (mounted) context.pushReplacement(Routes.transcript(t.id));
+      if (!mounted) return;
+      setState(() {
+        _recording = false;
+        _paused = false;
+        _elapsed = Duration.zero;
+        _level = -60;
+      });
+      // Record is a tab: open the transcript on top and come back to a fresh recorder.
+      unawaited(context.push(Routes.transcript(t.id)));
     } catch (e) {
       _snack(friendlyError(e));
     }
   }
 
+  Future<void> _cancel() async {
+    final ok = await confirmDialog(context,
+        title: 'Discard recording?', message: 'The audio recorded so far will be deleted.', confirmLabel: 'Discard');
+    if (!ok) return;
+    _ticker?.cancel();
+    await _levels?.cancel();
+    await _rec.discard();
+    if (mounted) {
+      setState(() {
+        _recording = false;
+        _paused = false;
+        _elapsed = Duration.zero;
+        _level = -60;
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final level = ((_level + 60) / 60).clamp(0.0, 1.0);
     return Scaffold(
       appBar: AppBar(title: const Text('Record')),
       body: Center(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(formatTimestamp(_elapsed.inMilliseconds), style: Theme.of(context).textTheme.displayMedium),
-          const SizedBox(height: 12),
-          SizedBox(
-            width: 200,
-            child: LinearProgressIndicator(value: ((_level + 60) / 60).clamp(0.0, 1.0)),
-          ),
-          const SizedBox(height: 24),
-          if (!_recording)
-            FilledButton(onPressed: _start, child: const Text('Start recording'))
-          else
-            Row(mainAxisSize: MainAxisSize.min, children: [
-              OutlinedButton(onPressed: _togglePause, child: Text(_paused ? 'Resume' : 'Pause')),
-              const SizedBox(width: 12),
-              FilledButton(onPressed: _stop, child: const Text('Stop & transcribe')),
-            ]),
-        ]),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(UiConstants.pagePadding),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            // Pulsing mic: the ring grows with the input level.
+            SizedBox.square(
+              dimension: 180,
+              child: Stack(alignment: Alignment.center, children: [
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 100),
+                  width: 110 + 70 * (_recording && !_paused ? level : 0),
+                  height: 110 + 70 * (_recording && !_paused ? level : 0),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: theme.colorScheme.primary.withValues(alpha: 0.15),
+                  ),
+                ),
+                CircleAvatar(
+                  radius: 52,
+                  backgroundColor: _recording ? theme.colorScheme.error : theme.colorScheme.primary,
+                  child: Icon(_recording ? (_paused ? Icons.pause : Icons.mic) : Icons.mic_none,
+                      size: 48, color: theme.colorScheme.onPrimary),
+                ),
+              ]),
+            ),
+            const SizedBox(height: UiConstants.fieldGap),
+            Semantics(
+              liveRegion: true,
+              child: Text(formatTimestamp(_elapsed.inMilliseconds), style: theme.textTheme.displayMedium),
+            ),
+            Text(
+              !_recording ? 'Lectures, meetings, voice notes' : (_paused ? 'Paused' : 'Recording…'),
+              style: theme.textTheme.bodyMedium,
+            ),
+            const SizedBox(height: UiConstants.pagePadding),
+            if (!_recording)
+              FilledButton.icon(
+                onPressed: _start,
+                icon: const Icon(Icons.fiber_manual_record),
+                label: const Text('Start recording'),
+              )
+            else
+              Wrap(spacing: LayoutConstants.gap, runSpacing: LayoutConstants.gap, alignment: WrapAlignment.center, children: [
+                OutlinedButton.icon(
+                  onPressed: _cancel,
+                  icon: const Icon(Icons.delete_outline),
+                  label: const Text('Discard'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: _togglePause,
+                  icon: Icon(_paused ? Icons.play_arrow : Icons.pause),
+                  label: Text(_paused ? 'Resume' : 'Pause'),
+                ),
+                FilledButton.icon(
+                  onPressed: _stop,
+                  icon: const Icon(Icons.stop),
+                  label: const Text('Stop & transcribe'),
+                ),
+              ]),
+            const SizedBox(height: UiConstants.pagePadding),
+            Text('Keep the phone near the speaker and keep Scribe open while recording.',
+                textAlign: TextAlign.center, style: theme.textTheme.bodySmall),
+          ]),
+        ),
       ),
     );
   }

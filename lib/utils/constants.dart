@@ -92,13 +92,100 @@ class Routes {
   static const String register = '/register';
   static const String forgot = '/forgot-password';
   static const String home = '/home';
-  static const String spike = '/spike';
+  static const String spike = '/debug/spike';
   static const String newTranscription = '/new';
-  static const String data = '/data';
+  static const String data = '/debug/data';
   static const String record = '/record';
   static const String settings = '/settings';
   static const String transcriptBase = '/transcript';
-  static String transcript(String id) => '/transcript/$id';
+  static String transcript(String id, {int? atMs}) =>
+      atMs == null ? '/transcript/$id' : '/transcript/$id?t=$atMs';
+  static String photoViewer(String transcriptId, int index) =>
+      '/transcript/$transcriptId/photos/$index';
+  static const String library = '/library';
+  static const String folders = '/folders';
+  static const String presets = '/presets';
+  static const String presetNew = '/presets/new';
+  static String presetEdit(String id) => '/presets/$id';
+  static const String stats = '/stats';
+  static const String profile = '/settings/profile';
+  static const String about = '/settings/about';
+  static const String privacy = '/settings/privacy';
+
+  /// New transcription pre-filled with a file (recorder, share sheet).
+  static String newWithFile(String path, String source) =>
+      '$newTranscription?path=${Uri.encodeComponent(path)}&source=$source';
+}
+
+class LayoutConstants {
+  const LayoutConstants._();
+
+  static const double compactMaxWidth = 600;
+  static const double expandedMinWidth = 840;
+  static const double cardRadius = 12;
+  static const double gap = 8;
+  static const double smallGap = 4;
+  static const double playerBarHeight = 132;
+  static const double thumbnailSize = 112;
+  static const double chartHeight = 220;
+  static const double avatarRadius = 44;
+  static const int photoGridColumns = 3;
+  static const int photoGridColumnsWide = 5;
+  static const int recentCount = 5;
+  static const int previewMaxLines = 2;
+  static const Duration searchDebounce = Duration(milliseconds: 250);
+  static const Duration minSplash = Duration(milliseconds: 800);
+}
+
+/// Eight folder colours (index stored in the DB).
+class FolderColors {
+  const FolderColors._();
+
+  static const List<Color> all = [
+    Color(0xFF6D4AFF),
+    Color(0xFF2E7D32),
+    Color(0xFF1565C0),
+    Color(0xFFC62828),
+    Color(0xFFEF6C00),
+    Color(0xFF00838F),
+    Color(0xFFAD1457),
+    Color(0xFF5D4037),
+  ];
+
+  static Color of(int index) => all[index.clamp(0, all.length - 1)];
+}
+
+class PlayerConstants {
+  const PlayerConstants._();
+
+  static const Duration skip = Duration(seconds: 10);
+  static const List<double> speeds = [0.75, 1.0, 1.25, 1.5, 2.0];
+}
+
+class LanguageOptions {
+  const LanguageOptions._();
+
+  static const Map<String, String> labels = {'auto': 'Auto-detect', 'en': 'English', 'ur': 'Urdu'};
+  static const String hint =
+      'Auto may pick Hindi for mixed Urdu/Hindi speech. Choosing English on non-English audio '
+      'gives an English translation instead of a transcript.';
+}
+
+class LegalText {
+  const LegalText._();
+
+  static const String about =
+      'Scribe turns long audio and video recordings into searchable, timestamped transcripts. '
+      'Send any transcript to the AI app you already use with one tap.';
+  static const String privacy = '''
+- Your audio and video files stay on this phone.
+- Audio is sent to Groq only to be transcribed (see Groq's own privacy policy).
+- Transcripts, folders and prompt presets are stored in Firebase Firestore under your account so they sync across devices.
+- Photos you attach are stored in Supabase Storage at public but unguessable links.
+- Deleting a transcript also deletes its photos and its cloud copy.''';
+  static const String credits =
+      'Transcription: Groq (Whisper large-v3 turbo). Auth & sync: Firebase. Image storage: Supabase. '
+      'Audio processing: FFmpeg.';
 }
 
 class DataConstants {

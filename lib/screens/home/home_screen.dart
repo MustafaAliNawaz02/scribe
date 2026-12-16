@@ -2,104 +2,168 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../models/enums.dart';
-import '../../providers/auth_providers.dart';
+import '../../models/transcript.dart';
+import '../../providers/db_providers.dart';
 import '../../providers/job_providers.dart';
-import '../../providers/library_providers.dart';
-import '../../providers/settings_provider.dart';
-import '../../providers/sync_providers.dart';
+import '../../providers/transcript_providers.dart';
 import '../../utils/constants.dart';
-import '../../utils/formatters.dart';
+import '../../widgets/empty_state.dart';
+import '../../widgets/sync_badge.dart';
+import '../../widgets/transcript_card.dart';
 
-/// Bare-minimum home for testing; the real Home is built in the UI pass.
+/// Greeting, "new transcription" actions, jobs in progress, recent items and
+/// a small weekly summary.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Starting the services is a side effect of watching them while signed in.
-    final jobs = ref.watch(jobServiceProvider);
-    ref.watch(syncServiceProvider);
-
-    final user = ref.watch(authStateProvider).value;
-    final settings = ref.watch(settingsProvider);
-    final notifier = ref.read(settingsProvider.notifier);
-    final query = ref.watch(libraryQueryProvider);
-    final transcripts = ref.watch(libraryListProvider).value ?? const [];
-    final results = query.hasText ? (ref.watch(librarySearchProvider).value ?? const []) : const [];
+    final user = ref.watch(userProfileProvider).value;
+    final active = ref.watch(activeJobsProvider).value ?? const <Transcript>[];
+    final name = (user?.displayName ?? '').trim();
 
     return Scaffold(
-      appBar: AppBar(title: const Text(AppConstants.appName)),
-      body: ListView(padding: const EdgeInsets.all(UiConstants.pagePadding), children: [
-        Text('Hello, ${user?.displayName ?? user?.email ?? ''}'),
-        const SizedBox(height: UiConstants.fieldGap),
-        Wrap(spacing: 8, children: [
-          FilledButton(
-              onPressed: () => context.push(Routes.newTranscription),
-              child: const Text('New transcription')),
-          FilledButton(onPressed: () => context.push(Routes.record), child: const Text('Record')),
-          OutlinedButton(onPressed: () => context.push(Routes.settings), child: const Text('Settings')),
-          OutlinedButton(onPressed: () => context.push(Routes.data), child: const Text('Data & sync')),
-          OutlinedButton(onPressed: () => context.push(Routes.spike), child: const Text('Spike')),
-          OutlinedButton(
-              onPressed: () => ref.read(authServiceProvider).signOut(),
-              child: const Text('Sign out')),
-        ]),
-        Row(children: [
-          DropdownButton<ThemeMode>(
-            value: settings.themeMode,
-            items: [for (final m in ThemeMode.values) DropdownMenuItem(value: m, child: Text(m.name))],
-            onChanged: (m) => notifier.setThemeMode(m ?? ThemeMode.system),
-          ),
-          Expanded(
-            child: Slider(
-              value: settings.fontScale,
-              min: UiConstants.minFontScale,
-              max: UiConstants.maxFontScale,
-              onChanged: notifier.setFontScale,
+      appBar: AppBar(
+        title: const Text(AppConstants.appName),
+        actions: [
+          const SyncBadge(),
+          IconButton(
+            tooltip: 'Profile',
+            onPressed: () => context.push(Routes.profile),
+            icon: CircleAvatar(
+              radius: 14,
+              backgroundImage: user?.photoURL == null ? null : NetworkImage(user!.photoURL!),
+              child: user?.photoURL == null ? const Icon(Icons.person, size: 16) : null,
             ),
           ),
-        ]),
-        const Divider(),
-        TextField(
-          decoration: const InputDecoration(labelText: 'Search transcripts'),
-          onChanged: ref.read(libraryQueryProvider.notifier).setText,
+        ],
+      ),
+      body: Column(children: [
+        const OfflineBanner(),
+        Expanded(
+          // Live drift stream: recent transcripts update as jobs finish.
+          child: Builder(
+            builder: (context) {
+              final allAsync = ref.watch(transcriptsStreamProvider);
+              final all = allAsync.value ?? const <Transcript>[];
+              final recent = all.where((t) => !t.status.isActive).take(LayoutConstants.recentCount).toList();
+              return Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: LayoutConstants.expandedMinWidth),
+                  child: ListView(
+                    padding: const EdgeInsets.all(UiConstants.fieldGap),
+                    children: [
+                      Text(name.isEmpty ? 'Welcome' : 'Hi, $name',
+                          style: Theme.of(context).textTheme.headlineSmall),
+                      const SizedBox(height: UiConstants.fieldGap),
+                      const _NewTranscriptionCard(),
+                      if (active.isNotEmpty) ...[
+                        const _SectionTitle('In progress'),
+                        for (final t in active) TranscriptCard(transcript: t),
+                      ],
+                      const _WeekSummary(),
+                      _SectionTitle('Recent',
+                          action: recent.isEmpty
+                              ? null
+                              : TextButton(onPressed: () => context.go(Routes.library), child: const Text('See all'))),
+                      if (allAsync.isLoading && !allAsync.hasValue)
+                        const Center(child: CircularProgressIndicator())
+                      else if (all.isEmpty)
+                        const SizedBox(
+                          height: 260,
+                          child: EmptyState(
+                            icon: Icons.graphic_eq,
+                            title: 'Transcribe your first recording',
+                            message: 'Long lectures and videos are fine.\n'
+                                'Add vocabulary hints for names and jargon.\n'
+                                'Use "Send to AI" to get notes in your own AI app.',
+                          ),
+                        )
+                      else
+                        for (final t in recent) TranscriptCard(transcript: t),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
         ),
-        if (query.hasText)
-          for (final r in results)
-            ListTile(
-              title: Text(r.transcript.title),
-              subtitle: Text(r.hits.map((h) => '[${formatTimestamp(h.startMs)}] ${h.highlighted}').join('\n')),
-              onTap: () => context.push(Routes.transcript(r.transcript.id)),
-            ),
-        if (query.hasText) const SizedBox.shrink() else const Divider(),
-        if (!query.hasText && transcripts.isEmpty) const Text('No transcripts yet'),
-        if (!query.hasText)
-        for (final t in transcripts)
-          ListTile(
-            title: Text(t.title),
-            subtitle: t.status == TranscriptStatus.done
-                ? Text('${formatDuration(t.durationMs)} · ${t.wordCount} words')
-                : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('${t.status.name}${t.statusMessage == null ? '' : ' · ${t.statusMessage}'}'),
-                    if (t.status.isActive) LinearProgressIndicator(value: t.progress),
-                  ]),
-            onTap: () => context.push(Routes.transcript(t.id)),
-            trailing: PopupMenuButton<String>(
-              onSelected: (v) {
-                if (v == 'cancel') jobs.cancel(t.id);
-                if (v == 'retry') jobs.retry(t.id);
-                if (v == 'delete') jobs.deleteTranscript(t.id);
-              },
-              itemBuilder: (_) => [
-                if (t.status.isActive) const PopupMenuItem(value: 'cancel', child: Text('Cancel')),
-                if (t.status == TranscriptStatus.failed || t.status == TranscriptStatus.cancelled)
-                  const PopupMenuItem(value: 'retry', child: Text('Retry')),
-                const PopupMenuItem(value: 'delete', child: Text('Delete')),
-              ],
-            ),
-          ),
       ]),
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.text, {this.action});
+  final String text;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: UiConstants.fieldGap, bottom: LayoutConstants.smallGap),
+        child: Row(children: [
+          Expanded(child: Text(text, style: Theme.of(context).textTheme.titleMedium)),
+          ?action,
+        ]),
+      );
+}
+
+class _NewTranscriptionCard extends StatelessWidget {
+  const _NewTranscriptionCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      color: theme.colorScheme.primaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(UiConstants.fieldGap),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('New transcription',
+              style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.onPrimaryContainer)),
+          const SizedBox(height: LayoutConstants.smallGap),
+          Text('Audio or video, any length.',
+              style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onPrimaryContainer)),
+          const SizedBox(height: UiConstants.fieldGap),
+          Wrap(spacing: LayoutConstants.gap, runSpacing: LayoutConstants.gap, children: [
+            FilledButton.icon(
+              onPressed: () => context.push(Routes.newTranscription),
+              icon: const Icon(Icons.upload_file),
+              label: const Text('Choose file'),
+            ),
+            OutlinedButton.icon(
+              onPressed: () => context.go(Routes.record),
+              icon: const Icon(Icons.mic),
+              label: const Text('Record'),
+            ),
+          ]),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Minutes and count for the last 7 days; tap for Insights.
+class _WeekSummary extends ConsumerWidget {
+  const _WeekSummary();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final days = ref.watch(minutesPerDayProvider(7)).value ?? const [];
+    final totals = ref.watch(statsTotalsProvider).value;
+    if (totals == null || totals.count == 0) return const SizedBox.shrink();
+    final minutes = days.fold<double>(0, (a, d) => a + d.minutes);
+    return Padding(
+      padding: const EdgeInsets.only(top: UiConstants.fieldGap),
+      child: Card(
+        child: ListTile(
+          leading: const Icon(Icons.insights),
+          title: Text('${minutes.round()} min transcribed this week'),
+          subtitle: Text('${totals.count} transcripts · ${totals.hours.toStringAsFixed(1)} h in total'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.push(Routes.stats),
+        ),
+      ),
     );
   }
 }

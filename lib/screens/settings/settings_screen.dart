@@ -1,13 +1,19 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../../providers/auth_providers.dart';
+import '../../providers/settings_provider.dart';
+import '../../providers/shell_providers.dart';
+import '../../providers/transcript_providers.dart';
 import '../../utils/constants.dart';
 import '../../utils/error_mapper.dart';
 import '../../utils/validators.dart';
+import '../../widgets/dialogs.dart';
+import '../../widgets/sync_badge.dart';
 
-/// Bare settings: transcription defaults and Groq key override with Test.
+/// All preferences, grouped. Every change is saved immediately.
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
 
@@ -16,24 +22,24 @@ class SettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
-  final _key = TextEditingController();
   String? _keyMessage;
 
-  @override
-  void dispose() {
-    _key.dispose();
-    super.dispose();
+  /// Saves a pref then rebuilds this screen.
+  Future<void> _set(Future<void> Function() write) async {
+    await write();
+    if (mounted) setState(() {});
   }
 
-  Future<void> _saveKey() async {
-    final error = Validators.groqKey(_key.text);
-    if (error != null) {
-      setState(() => _keyMessage = error);
-      return;
-    }
-    await ref.read(settingsServiceProvider).setGroqKeyOverride(_key.text);
-    _key.clear();
-    setState(() => _keyMessage = 'Saved');
+  Future<void> _editKey() async {
+    final key = await textInputDialog(context,
+        title: 'Your Groq API key',
+        label: 'gsk_…',
+        helper: 'Free at console.groq.com. Leave the built-in key if it works for you.',
+        obscure: true,
+        validator: Validators.groqKey);
+    if (key == null) return;
+    await _set(() => ref.read(settingsServiceProvider).setGroqKeyOverride(key));
+    await _testKey();
   }
 
   Future<void> _testKey() async {
@@ -41,66 +47,227 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     try {
       final models = await ref.read(groqServiceProvider).listModels();
       final ok = models.any((m) => m.id == GroqConstants.whisperModel);
-      setState(() => _keyMessage = ok ? 'Key works' : 'Key works but ${GroqConstants.whisperModel} is not listed');
+      if (mounted) setState(() => _keyMessage = ok ? 'Key works' : 'Key works, but Whisper is not available');
     } catch (e) {
-      setState(() => _keyMessage = friendlyError(e));
+      if (mounted) setState(() => _keyMessage = friendlyError(e));
     }
   }
+
+  Future<void> _editVocab() async {
+    final s = ref.read(settingsServiceProvider);
+    final text = await textInputDialog(context,
+        title: 'Default vocabulary hints',
+        initial: s.defaultVocabHint,
+        helper: 'Names and terms Whisper should spell correctly, e.g. "Dr. Qureshi, eigenvalue, LUMS".',
+        maxLines: 4,
+        maxLength: DataConstants.vocabularyHintMax);
+    if (text != null) await _set(() => s.setDefaultVocabHint(text));
+  }
+
+  Future<void> _signOut() async {
+    final ok = await confirmDialog(context,
+        title: 'Sign out?',
+        message: 'Transcriptions in progress pause and continue when you sign in again.',
+        confirmLabel: 'Sign out',
+        destructive: false);
+    if (!ok) return;
+    try {
+      await ref.read(authServiceProvider).signOut();
+    } catch (e) {
+      if (mounted) showSnack(context, friendlyError(e));
+    }
+  }
+
+  Widget _header(String text) => Padding(
+        padding: const EdgeInsets.fromLTRB(UiConstants.fieldGap, UiConstants.fieldGap, UiConstants.fieldGap, 0),
+        child: Text(text,
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(color: Theme.of(context).colorScheme.primary)),
+      );
 
   @override
   Widget build(BuildContext context) {
     final s = ref.watch(settingsServiceProvider);
+    final app = ref.watch(settingsProvider);
+    final user = ref.watch(userProfileProvider).value;
+    final maxChars = s.sendToAiMaxChars;
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
-      body: StatefulBuilder(
-        builder: (context, setLocal) => ListView(padding: const EdgeInsets.all(UiConstants.pagePadding), children: [
-          DropdownButtonFormField<String>(
-            initialValue: s.defaultLanguage,
-            decoration: const InputDecoration(labelText: 'Default language'),
-            items: [for (final l in const ['auto', 'en', 'ur']) DropdownMenuItem(value: l, child: Text(l))],
-            onChanged: (v) async {
-              await s.setDefaultLanguage(v ?? 'auto');
-              setLocal(() {});
-            },
+      appBar: AppBar(title: const Text('Settings'), actions: const [SyncBadge()]),
+      body: ListView(padding: const EdgeInsets.only(bottom: UiConstants.pagePadding), children: [
+        // ------------------------------------------------------------ account
+        ListTile(
+          leading: CircleAvatar(
+            backgroundImage: user?.photoURL == null ? null : NetworkImage(user!.photoURL!),
+            child: user?.photoURL == null ? const Icon(Icons.person) : null,
           ),
-          SwitchListTile(
-            title: const Text('Keep original video'),
-            value: s.keepOriginalVideo,
-            onChanged: (v) async {
-              await s.setKeepOriginalVideo(v);
-              setLocal(() {});
-            },
+          title: Text((user?.displayName ?? '').isEmpty ? 'Your profile' : user!.displayName!),
+          subtitle: Text(user?.email ?? ''),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.push(Routes.profile),
+        ),
+
+        _header('Appearance'),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: UiConstants.fieldGap, vertical: LayoutConstants.gap),
+          child: SegmentedButton<ThemeMode>(
+            segments: const [
+              ButtonSegment(value: ThemeMode.system, label: Text('System'), icon: Icon(Icons.brightness_auto)),
+              ButtonSegment(value: ThemeMode.light, label: Text('Light'), icon: Icon(Icons.light_mode)),
+              ButtonSegment(value: ThemeMode.dark, label: Text('Dark'), icon: Icon(Icons.dark_mode)),
+            ],
+            selected: {app.themeMode},
+            onSelectionChanged: (v) => ref.read(settingsProvider.notifier).setThemeMode(v.first),
           ),
-          SwitchListTile(
-            title: const Text('Notifications'),
-            value: s.notificationsEnabled,
-            onChanged: (v) async {
-              await s.setNotificationsEnabled(v);
-              setLocal(() {});
-            },
+        ),
+        ListTile(
+          title: const Text('Text size'),
+          subtitle: Slider(
+            value: app.fontScale,
+            min: UiConstants.minFontScale,
+            max: UiConstants.maxFontScale,
+            divisions: 13,
+            label: '${(app.fontScale * 100).round()}%',
+            onChanged: (v) => ref.read(settingsProvider.notifier).setFontScale(v),
           ),
-          const Divider(),
-          Text('Groq API key (${s.groqKeyOverride.isEmpty ? 'built-in' : 'custom'})'),
-          TextField(controller: _key, obscureText: true, decoration: const InputDecoration(labelText: 'Custom key')),
-          Wrap(spacing: 8, children: [
-            FilledButton(onPressed: _saveKey, child: const Text('Save')),
-            OutlinedButton(onPressed: _testKey, child: const Text('Test')),
-            OutlinedButton(
-              onPressed: () async {
-                await s.setGroqKeyOverride('');
-                setState(() => _keyMessage = 'Reset to built-in');
-              },
-              child: const Text('Reset'),
-            ),
+        ),
+
+        _header('Transcription'),
+        ListTile(
+          leading: const Icon(Icons.translate),
+          title: const Text('Default language'),
+          subtitle: const Text(LanguageOptions.hint),
+          trailing: DropdownButton<String>(
+            value: s.defaultLanguage,
+            underline: const SizedBox.shrink(),
+            items: [
+              for (final e in LanguageOptions.labels.entries) DropdownMenuItem(value: e.key, child: Text(e.value)),
+            ],
+            onChanged: (v) => _set(() => s.setDefaultLanguage(v ?? 'auto')),
+          ),
+        ),
+        ListTile(
+          leading: const Icon(Icons.spellcheck),
+          title: const Text('Default vocabulary hints'),
+          subtitle: Text(s.defaultVocabHint.isEmpty ? 'None' : s.defaultVocabHint,
+              maxLines: 2, overflow: TextOverflow.ellipsis),
+          onTap: _editVocab,
+        ),
+        SwitchListTile(
+          secondary: const Icon(Icons.video_file_outlined),
+          title: const Text('Keep original videos'),
+          subtitle: const Text('Off saves space: only the compressed audio is kept'),
+          value: s.keepOriginalVideo,
+          onChanged: (v) => _set(() => s.setKeepOriginalVideo(v)),
+        ),
+        ListTile(
+          leading: const Icon(Icons.key_outlined),
+          title: Text('Groq API key: ${s.groqKeyOverride.isEmpty ? 'built-in' : 'your own'}'),
+          subtitle: Text(_keyMessage ?? 'Use your own free key if the shared quota runs out'),
+          onTap: _editKey,
+          trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+            IconButton(tooltip: 'Test key', icon: const Icon(Icons.network_check), onPressed: _testKey),
+            if (s.groqKeyOverride.isNotEmpty)
+              IconButton(
+                tooltip: 'Use built-in key',
+                icon: const Icon(Icons.restart_alt),
+                onPressed: () async {
+                  await _set(() => s.setGroqKeyOverride(''));
+                  if (mounted) setState(() => _keyMessage = 'Using the built-in key');
+                },
+              ),
           ]),
-          if (_keyMessage != null) Text(_keyMessage!),
-          const Divider(),
-          OutlinedButton(
-            onPressed: () => Permission.ignoreBatteryOptimizations.request(),
-            child: const Text('Disable battery optimisation'),
+        ),
+        ListTile(
+          leading: const Icon(Icons.battery_saver_outlined),
+          title: const Text('Allow background work'),
+          subtitle: const Text('Stops Android from pausing long transcriptions'),
+          onTap: () => Permission.ignoreBatteryOptimizations.request(),
+        ),
+
+        _header('Reading & sharing'),
+        SwitchListTile(
+          secondary: const Icon(Icons.schedule),
+          title: const Text('Show timestamps'),
+          subtitle: const Text('In the transcript, exports and Send to AI'),
+          value: s.showTimestamps,
+          onChanged: (v) => _set(() => s.setShowTimestamps(v)),
+        ),
+        SwitchListTile(
+          secondary: const Icon(Icons.vertical_align_center),
+          title: const Text('Follow playback'),
+          subtitle: const Text('Scroll the transcript with the audio'),
+          value: s.autoScrollTranscript,
+          onChanged: (v) => _set(() => s.setAutoScrollTranscript(v)),
+        ),
+        ListTile(
+          leading: const Icon(Icons.call_split),
+          title: const Text('Send to AI: split long transcripts'),
+          subtitle: Text('Parts of up to ${(maxChars / 1000).round()}k characters'),
+          trailing: DropdownButton<int>(
+            value: const [20000, 50000, 100000, 200000].contains(maxChars) ? maxChars : 100000,
+            underline: const SizedBox.shrink(),
+            items: const [
+              DropdownMenuItem(value: 20000, child: Text('20k')),
+              DropdownMenuItem(value: 50000, child: Text('50k')),
+              DropdownMenuItem(value: 100000, child: Text('100k')),
+              DropdownMenuItem(value: 200000, child: Text('200k')),
+            ],
+            onChanged: (v) => _set(() => s.setSendToAiMaxChars(v ?? 100000)),
           ),
-        ]),
-      ),
+        ),
+        ListTile(
+          leading: const Icon(Icons.auto_awesome_outlined),
+          title: const Text('Prompt presets'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.push(Routes.presets),
+        ),
+
+        _header('Library'),
+        ListTile(
+          leading: const Icon(Icons.folder_outlined),
+          title: const Text('Folders'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.push(Routes.folders),
+        ),
+        ListTile(
+          leading: const Icon(Icons.insights),
+          title: const Text('Insights'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.push(Routes.stats),
+        ),
+
+        _header('Notifications'),
+        SwitchListTile(
+          secondary: const Icon(Icons.notifications_outlined),
+          title: const Text('Notifications'),
+          subtitle: const Text('When a transcript is ready or fails, and app news'),
+          value: s.notificationsEnabled,
+          onChanged: (v) async {
+            await _set(() => s.setNotificationsEnabled(v));
+            await ref.read(messagingServiceProvider).setEnabled(v);
+          },
+        ),
+
+        _header('About'),
+        ListTile(
+          leading: const Icon(Icons.info_outline),
+          title: const Text('About Scribe'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.push(Routes.about),
+        ),
+        ListTile(
+          leading: const Icon(Icons.privacy_tip_outlined),
+          title: const Text('Privacy'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.push(Routes.privacy),
+        ),
+        const Divider(),
+        ListTile(
+          leading: Icon(Icons.logout, color: Theme.of(context).colorScheme.error),
+          title: Text('Sign out', style: TextStyle(color: Theme.of(context).colorScheme.error)),
+          onTap: _signOut,
+        ),
+      ]),
     );
   }
 }
