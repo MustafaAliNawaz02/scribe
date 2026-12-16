@@ -5,6 +5,8 @@ import '../services/connectivity_service.dart';
 import '../services/firestore_service.dart';
 import '../services/local_db/daos/attachment_dao.dart';
 import '../services/local_db/daos/folder_dao.dart';
+import '../services/local_db/daos/library_dao.dart';
+import '../services/local_db/daos/stats_dao.dart';
 import '../services/local_db/daos/outbox_dao.dart';
 import '../services/local_db/daos/preset_dao.dart';
 import '../services/local_db/daos/transcript_dao.dart';
@@ -55,3 +57,6 @@ final foldersStreamProvider = StreamProvider((ref) => ref.watch(folderRepository
 final presetsStreamProvider = StreamProvider((ref) => ref.watch(presetRepositoryProvider).watchAll());
 final transcriptsStreamProvider =
     StreamProvider((ref) => ref.watch(transcriptRepositoryProvider).watchAll());
+
+final libraryDaoProvider = Provider((ref) => LibraryDao(ref.watch(databaseProvider)));
+final statsDaoProvider = Provider((ref) => StatsDao(ref.watch(databaseProvider)));
