@@ -1,6 +1,5 @@
 import 'package:home_widget/home_widget.dart';
 
-import '../models/enums.dart';
 import '../models/transcript.dart';
 import '../utils/constants.dart';
 import '../utils/formatters.dart';

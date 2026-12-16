@@ -15,6 +15,28 @@ class FirestoreService {
 
   DocumentReference<Map<String, dynamic>> get userDoc =>
       _db.collection(AuthConstants.usersCollection).doc(uid);
+
+  /// Deletes the user document and everything under it (account deletion).
+  Future<void> deleteAllUserData() async {
+    final refs = <DocumentReference>[];
+    for (final t in (await transcripts.get()).docs) {
+      for (final sub in const ['segmentChunks', 'attachments']) {
+        refs.addAll((await t.reference.collection(sub).get()).docs.map((d) => d.reference));
+      }
+      refs.add(t.reference);
+    }
+    for (final c in [folders, presets]) {
+      refs.addAll((await c.get()).docs.map((d) => d.reference));
+    }
+    refs.add(userDoc);
+    for (var i = 0; i < refs.length; i += 400) {
+      final batch = _db.batch();
+      for (final r in refs.skip(i).take(400)) {
+        batch.delete(r);
+      }
+      await batch.commit();
+    }
+  }
   CollectionReference<Map<String, dynamic>> get folders => userDoc.collection('folders');
   CollectionReference<Map<String, dynamic>> get presets => userDoc.collection('presets');
   CollectionReference<Map<String, dynamic>> get transcripts => userDoc.collection('transcripts');

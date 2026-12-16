@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/attachment.dart';
 import '../models/segment.dart';
 import '../models/transcript.dart';
+import '../services/account_service.dart';
 import '../services/local_db/daos/stats_dao.dart';
 import '../services/repositories/profile_repository.dart';
 import '../services/storage_service.dart';
@@ -44,3 +45,11 @@ final userProfileProvider = StreamProvider((ref) {
   ref.watch(currentUidProvider);
   return ref.watch(authServiceProvider).userChanges;
 });
+
+final accountServiceProvider = Provider((ref) => AccountService(
+      uid: ref.watch(currentUidProvider)!,
+      auth: ref.watch(authServiceProvider),
+      firestore: ref.watch(firestoreServiceProvider),
+      storage: SupabaseStorageService(),
+      db: ref.watch(databaseProvider),
+    ));

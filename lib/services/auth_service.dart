@@ -78,6 +78,48 @@ class AuthService {
     await _auth.signOut();
   }
 
+  /// True when the account signs in with Google (no password to ask for).
+  bool get usesGoogle =>
+      _auth.currentUser?.providerData.any((p) => p.providerId == 'google.com') ?? false;
+
+  /// Firebase requires a recent sign-in before deleting an account.
+  /// Returns false if the user dismissed the Google sheet.
+  Future<bool> reauthenticate({String? password}) async {
+    final user = _auth.currentUser!;
+    if (usesGoogle) {
+      try {
+        final google = GoogleSignIn.instance;
+        if (!_googleReady) {
+          await google.initialize(serverClientId: AuthConstants.googleServerClientId);
+          _googleReady = true;
+        }
+        final account = await google.authenticate();
+        await user.reauthenticateWithCredential(
+            GoogleAuthProvider.credential(idToken: account.authentication.idToken));
+      } catch (e) {
+        if (isUserCancelled(e)) return false;
+        rethrow;
+      }
+    } else {
+      await user.reauthenticateWithCredential(
+          EmailAuthProvider.credential(email: user.email!, password: password ?? ''));
+    }
+    return true;
+  }
+
+  /// Deletes the Firebase user (data must be removed first), then signs out of Google.
+  Future<void> deleteCurrentUser() async {
+    await _auth.currentUser!.delete();
+    await _settings.setRememberedEmail('');
+    if (_googleReady) {
+      try {
+        await GoogleSignIn.instance.signOut();
+      } catch (e) {
+        Log.e(_tag, 'Google sign-out failed', e);
+      }
+    }
+  }
+
   Future<void> _createUserDoc(User user, String name) =>
       _db.collection(AuthConstants.usersCollection).doc(user.uid).set({
         'displayName': name,

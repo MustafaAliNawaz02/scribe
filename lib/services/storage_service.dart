@@ -42,4 +42,20 @@ class SupabaseStorageService implements RemoteFileStore {
       rethrow; // let the outbox retry
     }
   }
+
+  /// Deletes every object under [prefix] (e.g. a user's folder), recursively.
+  Future<void> deleteFolder(String prefix) async {
+    final files = <String>[];
+    Future<void> walk(String dir) async {
+      for (final o in await _bucket.list(path: dir, searchOptions: const SearchOptions(limit: 1000))) {
+        final path = '$dir/${o.name}';
+        o.id == null ? await walk(path) : files.add(path); // id is null for folders
+      }
+    }
+
+    await walk(prefix);
+    for (var i = 0; i < files.length; i += 100) {
+      await _bucket.remove(files.sublist(i, i + 100 > files.length ? files.length : i + 100));
+    }
+  }
 }

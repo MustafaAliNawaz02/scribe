@@ -80,6 +80,64 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
   }
 
+  Future<void> _deleteAccount() async {
+    final ok = await confirmDialog(context,
+        title: 'Delete account?',
+        message: 'This permanently deletes your account, all transcripts, folders, presets and photos, '
+            'on this phone and in the cloud. It cannot be undone.',
+        confirmLabel: 'Delete everything');
+    if (!ok || !mounted) return;
+    final auth = ref.read(authServiceProvider);
+    String? password;
+    if (!auth.usesGoogle) {
+      password = await textInputDialog(context,
+          title: 'Confirm your password',
+          label: 'Password',
+          obscure: true,
+          confirmLabel: 'Delete account',
+          validator: (v) => (v == null || v.isEmpty) ? 'Enter your password' : null);
+      if (password == null || !mounted) return;
+    }
+    final account = ref.read(accountServiceProvider);
+    final widgetSync = ref.read(widgetSyncProvider);
+    final messenger = ScaffoldMessenger.of(context);
+    // The router may drop the dialog itself once the user is signed out,
+    // so close it only while it's still showing.
+    BuildContext? dialog;
+    void closeDialog() {
+      final c = dialog;
+      if (c != null && c.mounted) Navigator.of(c).pop();
+    }
+
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (c) {
+        dialog = c;
+        return const AlertDialog(
+        content: Row(children: [
+          CircularProgressIndicator(),
+          SizedBox(width: UiConstants.fieldGap),
+          Expanded(child: Text('Deleting your account…')),
+        ]),
+        );
+      },
+    );
+    try {
+      if (!await auth.reauthenticate(password: password)) {
+        closeDialog();
+        return;
+      }
+      await widgetSync.clear();
+      await account.deleteAccount();
+      closeDialog();
+      messenger.showSnackBar(const SnackBar(content: Text('Your account was deleted')));
+    } catch (e) {
+      closeDialog();
+      messenger.showSnackBar(SnackBar(content: Text(friendlyError(e))));
+    }
+  }
+
   Widget _header(String text) => Padding(
         padding: const EdgeInsets.fromLTRB(UiConstants.fieldGap, UiConstants.fieldGap, UiConstants.fieldGap, 0),
         child: Text(text,
@@ -290,6 +348,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           leading: Icon(Icons.logout, color: Theme.of(context).colorScheme.error),
           title: Text('Sign out', style: TextStyle(color: Theme.of(context).colorScheme.error)),
           onTap: _signOut,
+        ),
+        ListTile(
+          leading: Icon(Icons.delete_forever_outlined, color: Theme.of(context).colorScheme.error),
+          title: Text('Delete account', style: TextStyle(color: Theme.of(context).colorScheme.error)),
+          subtitle: const Text('Removes all your data permanently'),
+          onTap: _deleteAccount,
         ),
       ]),
     );

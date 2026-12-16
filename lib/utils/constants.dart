@@ -183,7 +183,8 @@ class LegalText {
 - Audio is sent to Groq only to be transcribed (see Groq's own privacy policy).
 - Transcripts, folders and prompt presets are stored in Firebase Firestore under your account so they sync across devices.
 - Photos you attach are stored in Supabase Storage at public but unguessable links.
-- Deleting a transcript also deletes its photos and its cloud copy.''';
+- Deleting a transcript also deletes its photos and its cloud copy.
+- Settings → Delete account permanently removes your account and all of its data.''';
   static const String credits =
       'Transcription: Groq (Whisper large-v3 turbo). Auth & sync: Firebase. Image storage: Supabase. '
       'Audio processing: FFmpeg.';
