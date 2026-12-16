@@ -48,6 +48,10 @@ class PrefKeys {
   static const String fontScale = 'font_scale';
   static const String rememberMe = 'remember_me';
   static const String rememberedEmail = 'remembered_email';
+  static const String groqKeyOverride = 'groq_key_override';
+  static const String keepOriginalVideo = 'keep_original_video';
+  static const String defaultLanguage = 'default_language';
+  static const String notificationsEnabled = 'notifications_enabled';
 }
 
 class AuthConstants {
@@ -85,6 +89,10 @@ class Routes {
   static const String forgot = '/forgot-password';
   static const String home = '/home';
   static const String spike = '/spike';
+  static const String newTranscription = '/new';
+  static const String data = '/data';
+  static const String transcriptBase = '/transcript';
+  static String transcript(String id) => '/transcript/$id';
 }
 
 class DataConstants {
@@ -134,4 +142,27 @@ class DefaultPresets {
       body: 'Rewrite this transcript as clean, readable paragraphs: remove filler words and false starts and fix punctuation, but do not summarise or drop any content.'
     ),
   ];
+}
+
+class JobConstants {
+  const JobConstants._();
+
+  static const double prepareProgressShare = 0.15;
+  static const int foregroundServiceId = 256;
+  static const String foregroundChannelId = 'scribe_transcription';
+  static const String foregroundChannelName = 'Transcription progress';
+  static const String resultChannelId = 'scribe_results';
+  static const String resultChannelName = 'Transcription results';
+  static const String payloadTranscriptPrefix = 'transcript:';
+  static const Duration rateLimitPoll = Duration(seconds: 1);
+}
+
+class MediaExtensions {
+  const MediaExtensions._();
+
+  static const List<String> allowed = [
+    'mp3', 'm4a', 'aac', 'wav', 'ogg', 'opus', 'flac', 'amr', '3gp',
+    'mp4', 'mov', 'mkv', 'webm',
+  ];
+  static const Set<String> video = {'mp4', 'mov', 'mkv', 'webm', '3gp'};
 }

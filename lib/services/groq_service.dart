@@ -12,17 +12,17 @@ import '../utils/logger.dart';
 
 /// Client for Groq's OpenAI-compatible speech-to-text API.
 class GroqService {
-  GroqService({http.Client? client, String? apiKey})
+  GroqService({http.Client? client, String Function()? apiKey})
       : _client = client ?? http.Client(),
-        _apiKey = apiKey ?? Env.groqApiKey;
+        _apiKey = apiKey ?? (() => Env.groqApiKey);
 
   static const _tag = 'GroqService';
 
   http.Client _client;
-  final String _apiKey;
+  final String Function() _apiKey;
   bool _closedByCancel = false;
 
-  Map<String, String> get _headers => {'Authorization': 'Bearer $_apiKey'};
+  Map<String, String> get _headers => {'Authorization': 'Bearer ${_apiKey()}'};
 
   /// Aborts any in-flight request. A new client is created for later calls.
   void cancel() {

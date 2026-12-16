@@ -54,6 +54,7 @@ dependencies:
   flutter_foreground_task: ^11.0.3
   flutter_local_notifications: ^23.2.0
   permission_handler: ^13.1.1
+  flutter_secure_storage: ^11.2.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

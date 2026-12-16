@@ -1,3 +1,4 @@
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -5,8 +6,43 @@ import '../utils/constants.dart';
 
 /// Typed wrapper around SharedPreferences.
 class SettingsService {
-  SettingsService(this._prefs);
+  SettingsService(this._prefs, [FlutterSecureStorage? secure])
+      : _secure = secure ?? const FlutterSecureStorage();
   final SharedPreferences _prefs;
+  final FlutterSecureStorage _secure;
+
+  String _groqKeyOverride = '';
+
+  /// Load secure values into memory so getters can stay synchronous.
+  Future<void> load() async {
+    _groqKeyOverride = await _secure.read(key: PrefKeys.groqKeyOverride) ?? '';
+  }
+
+  /// User-supplied Groq key; empty means "use the built-in key".
+  String get groqKeyOverride => _groqKeyOverride;
+
+  Future<void> setGroqKeyOverride(String key) async {
+    _groqKeyOverride = key.trim();
+    if (_groqKeyOverride.isEmpty) {
+      await _secure.delete(key: PrefKeys.groqKeyOverride);
+    } else {
+      await _secure.write(key: PrefKeys.groqKeyOverride, value: _groqKeyOverride);
+    }
+  }
+
+  bool get keepOriginalVideo => _prefs.getBool(PrefKeys.keepOriginalVideo) ?? false;
+
+  Future<void> setKeepOriginalVideo(bool v) => _prefs.setBool(PrefKeys.keepOriginalVideo, v);
+
+  /// Default transcription language: auto | en | ur.
+  String get defaultLanguage => _prefs.getString(PrefKeys.defaultLanguage) ?? 'auto';
+
+  Future<void> setDefaultLanguage(String v) => _prefs.setString(PrefKeys.defaultLanguage, v);
+
+  bool get notificationsEnabled => _prefs.getBool(PrefKeys.notificationsEnabled) ?? true;
+
+  Future<void> setNotificationsEnabled(bool v) =>
+      _prefs.setBool(PrefKeys.notificationsEnabled, v);
 
   ThemeMode get themeMode {
     final name = _prefs.getString(PrefKeys.themeMode);

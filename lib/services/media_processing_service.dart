@@ -75,11 +75,12 @@ class MediaProcessingService {
     Directory chunkDir, {
     required int durationMs,
     int chunkSeconds = MediaConstants.chunkSeconds,
+    bool force = false,
   }) async {
     if (chunkDir.existsSync()) chunkDir.deleteSync(recursive: true);
     chunkDir.createSync(recursive: true);
 
-    if (durationMs <= MediaConstants.singleChunkMaxSeconds * 1000) {
+    if (!force && durationMs <= MediaConstants.singleChunkMaxSeconds * 1000) {
       return [AudioChunk(file: audio, offsetMs: 0)];
     }
     final pattern = p.join(chunkDir.path, 'chunk_%03d.ogg');
