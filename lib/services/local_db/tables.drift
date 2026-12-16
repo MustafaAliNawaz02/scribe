@@ -6,7 +6,7 @@ CREATE TABLE folders (
   default_language TEXT,
   created_at INTEGER NOT NULL,
   updated_at INTEGER NOT NULL
-);
+) AS FolderRow;
 
 CREATE TABLE transcripts (
   id TEXT NOT NULL PRIMARY KEY,
@@ -34,7 +34,7 @@ CREATE TABLE transcripts (
   is_favorite INTEGER NOT NULL DEFAULT 0,
   created_at INTEGER NOT NULL,
   updated_at INTEGER NOT NULL
-);
+) AS TranscriptRow;
 
 CREATE TABLE segments (
   id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
@@ -45,7 +45,7 @@ CREATE TABLE segments (
   end_ms INTEGER NOT NULL,
   text TEXT NOT NULL,
   edited INTEGER NOT NULL DEFAULT 0
-);
+) AS SegmentRow;
 
 CREATE INDEX segments_by_transcript ON segments (transcript_id, idx);
 
@@ -81,7 +81,7 @@ CREATE TABLE attachments (
   size_bytes INTEGER,
   upload_state TEXT NOT NULL,
   created_at INTEGER NOT NULL
-);
+) AS AttachmentRow;
 
 CREATE TABLE prompt_presets (
   id TEXT NOT NULL PRIMARY KEY,
@@ -90,7 +90,7 @@ CREATE TABLE prompt_presets (
   sort_order INTEGER NOT NULL,
   created_at INTEGER NOT NULL,
   updated_at INTEGER NOT NULL
-);
+) AS PresetRow;
 
 CREATE TABLE outbox (
   id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
@@ -103,4 +103,4 @@ CREATE TABLE outbox (
   next_attempt_at INTEGER NOT NULL DEFAULT 0,
   last_error TEXT,
   UNIQUE (entity_type, entity_id)
-);
+) AS OutboxRow;

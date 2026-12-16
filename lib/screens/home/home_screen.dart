@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../models/enums.dart';
 import '../../providers/auth_providers.dart';
-import '../../providers/db_providers.dart';
 import '../../providers/job_providers.dart';
 import '../../providers/library_providers.dart';
 import '../../providers/settings_provider.dart';

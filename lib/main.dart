@@ -31,7 +31,7 @@ Future<void> main() async {
   // Firebase is the identity provider: Supabase requests carry the Firebase ID token.
   await Supabase.initialize(
     url: Env.supabaseUrl,
-    anonKey: Env.supabaseAnonKey,
+    publishableKey: Env.supabaseAnonKey,
     accessToken: () async => FirebaseAuth.instance.currentUser?.getIdToken(),
   );
   final prefs = await SharedPreferences.getInstance();

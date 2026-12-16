@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -95,7 +97,7 @@ class _NewTranscriptionScreenState extends ConsumerState<NewTranscriptionScreen>
         child: ListView(padding: const EdgeInsets.all(UiConstants.pagePadding), children: [
           OutlinedButton(
               onPressed: _importProgress == null ? _pick : null,
-              child: Text(_file == null ? 'Choose audio/video file' : '${_file!.name} (${(_file!.size / 1e6).toStringAsFixed(1)} MB)')),
+              child: Text(_file == null ? 'Choose audio/video file' : '${_file!.name} (${((_file!.path == null ? 0 : File(_file!.path!).lengthSync()) / 1e6).toStringAsFixed(1)} MB)')),
           const SizedBox(height: UiConstants.fieldGap),
           TextFormField(
             controller: _title,
