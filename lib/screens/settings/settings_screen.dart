@@ -135,7 +135,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ListTile(
           leading: const Icon(Icons.translate),
           title: const Text('Default language'),
-          subtitle: const Text(LanguageOptions.hint),
+          subtitle: const Text('Auto-detect suits most recordings'),
           trailing: DropdownButton<String>(
             value: s.defaultLanguage,
             underline: const SizedBox.shrink(),

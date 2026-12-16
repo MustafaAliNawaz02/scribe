@@ -51,7 +51,7 @@ class _TranscriptDetailScreenState extends ConsumerState<TranscriptDetailScreen>
   Future<void> _ensurePlayer(Transcript t) async {
     if (_playerOpened || t.audioPath == null) return;
     _playerOpened = true;
-    final p = await PlaybackController.open(videoPath: t.originalMediaPath, audioPath: t.audioPath);
+    final p = await PlaybackController.open(videoPath: t.isVideo ? t.originalMediaPath : null, audioPath: t.audioPath);
     if (!mounted) {
       p?.dispose();
       return;

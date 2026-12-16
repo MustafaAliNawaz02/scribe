@@ -224,10 +224,17 @@ class SyncService {
       if (!foldersReady.isCompleted) foldersReady.complete();
     }, onError: (Object e) => Log.e(_tag, 'folder listener', e)));
 
+    var presetsChecked = false;
     _subs.add(remote.presets.snapshots(includeMetadataChanges: true).listen((snap) async {
       if (snap.metadata.hasPendingWrites) return;
       for (final c in snap.docChanges) {
         await _applyPreset(c);
+      }
+      // Accounts that never got the defaults (e.g. created before seeding
+      // existed) get them once, on the first answer from the server.
+      if (!presetsChecked && !snap.metadata.isFromCache) {
+        presetsChecked = true;
+        if (snap.docs.isEmpty) await _seedPresetsOnce();
       }
     }, onError: (Object e) => Log.e(_tag, 'preset listener', e)));
 
@@ -239,6 +246,18 @@ class SyncService {
         await _applyTranscript(c);
       }
     }, onError: (Object e) => Log.e(_tag, 'transcript listener', e)));
+  }
+
+  /// The `presetsSeeded` flag on the user doc stops a user who deleted every
+  /// preset from getting them back on the next launch.
+  Future<void> _seedPresetsOnce() async {
+    try {
+      final user = await remote.userDoc.get();
+      if (user.data()?['presetsSeeded'] == true) return;
+      await remote.seedDefaultPresets(); // also sets presetsSeeded
+    } catch (e, st) {
+      Log.e(_tag, 'seed presets', e, st);
+    }
   }
 
   Future<void> _applyFolder(DocumentChange<Map<String, dynamic>> c) async {

@@ -87,7 +87,7 @@ class InfoTab extends ConsumerWidget {
         trailing: const Icon(Icons.edit_outlined),
         onTap: () => editTranscriptTags(context, ref, t),
       ),
-      if (t.originalMediaPath != null)
+      if (t.isVideo && t.originalMediaPath != null)
         ListTile(
           leading: const Icon(Icons.video_file_outlined),
           title: const Text('Delete original video'),

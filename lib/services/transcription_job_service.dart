@@ -454,8 +454,13 @@ class TranscriptionJobService {
     final chunkDir = await _chunkDir(id);
     if (chunkDir.existsSync()) chunkDir.deleteSync(recursive: true);
 
-    final original = t.originalMediaPath;
-    if (t.isVideo && !settings.keepOriginalVideo && original != null) {
+    // Our copy of the source: playback uses the compressed audio, so drop it
+    // unless it's a video the user chose to keep (their own file is untouched).
+    final fresh = await dao.getById(id);
+    final original = fresh?.originalMediaPath;
+    final keep = (fresh?.isVideo ?? t.isVideo) && settings.keepOriginalVideo;
+    final audio = fresh?.audioPath;
+    if (!keep && original != null && audio != null && File(audio).existsSync()) {
       final f = File(original);
       if (f.existsSync()) f.deleteSync();
       await dao.updateFields(id, {'original_media_path': null});

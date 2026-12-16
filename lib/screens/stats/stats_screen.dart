@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../providers/transcript_providers.dart';
 import '../../utils/constants.dart';
 import '../../utils/error_mapper.dart';
+import '../../utils/formatters.dart';
 import '../../widgets/empty_state.dart';
 
 /// Insights: totals, minutes per day (bar), per folder (pie), words over time (line).
@@ -56,11 +57,11 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
           return ListView(padding: const EdgeInsets.all(UiConstants.fieldGap), children: [
             Wrap(spacing: LayoutConstants.gap, runSpacing: LayoutConstants.gap, children: [
               _Kpi(label: 'Transcripts', value: '${tot.count}', icon: Icons.description_outlined),
-              _Kpi(label: 'Hours', value: tot.hours.toStringAsFixed(1), icon: Icons.schedule),
+              _Kpi(label: 'Total time', value: formatDuration(tot.durationMs), icon: Icons.schedule),
               _Kpi(label: 'Words', value: NumberFormat.compact().format(tot.words), icon: Icons.short_text),
               _Kpi(
                   label: 'Avg length',
-                  value: '${tot.averageMinutes.round()} min',
+                  value: formatDuration(tot.count == 0 ? 0 : tot.durationMs ~/ tot.count),
                   icon: Icons.timelapse),
             ]),
             const SizedBox(height: UiConstants.fieldGap),
@@ -152,7 +153,7 @@ class _MinutesPerDayChart extends ConsumerWidget {
       barTouchData: BarTouchData(
         touchTooltipData: BarTouchTooltipData(
           getTooltipItem: (group, _, rod, _) => BarTooltipItem(
-            '${labelFmt.format(dates[group.x])}\n${rod.toY.toStringAsFixed(1)} min',
+            '${labelFmt.format(dates[group.x])}\n${formatDuration((rod.toY * 60000).round())}',
             const TextStyle(color: Colors.white),
           ),
         ),
@@ -160,7 +161,17 @@ class _MinutesPerDayChart extends ConsumerWidget {
       titlesData: FlTitlesData(
         topTitles: const AxisTitles(),
         rightTitles: const AxisTitles(),
-        leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: true, reservedSize: 36)),
+        leftTitles: AxisTitles(
+          sideTitles: SideTitles(
+            showTitles: true,
+            reservedSize: 36,
+            maxIncluded: false,
+            getTitlesWidget: (v, meta) => SideTitleWidget(
+              meta: meta,
+              child: Text(v < 10 ? v.toStringAsFixed(1) : v.round().toString(), style: const TextStyle(fontSize: 11)),
+            ),
+          ),
+        ),
         bottomTitles: AxisTitles(
           sideTitles: SideTitles(
             showTitles: true,
@@ -228,7 +239,7 @@ class _FolderPieChart extends ConsumerWidget {
                   CircleAvatar(radius: 6, backgroundColor: FolderColors.of(i % FolderColors.all.length)),
                   const SizedBox(width: LayoutConstants.gap),
                   Flexible(
-                    child: Text('${rows[i].folder} · ${rows[i].minutes.round()} min',
+                    child: Text('${rows[i].folder} · ${formatDuration((rows[i].minutes * 60000).round())}',
                         style: theme.textTheme.bodySmall, overflow: TextOverflow.ellipsis),
                   ),
                 ]),

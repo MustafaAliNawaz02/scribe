@@ -81,6 +81,7 @@ class FirestoreService {
         'updatedAt': ts(now),
       });
     }
+    batch.set(userDoc, {'presetsSeeded': true}, SetOptions(merge: true));
     await batch.commit();
   }
 
