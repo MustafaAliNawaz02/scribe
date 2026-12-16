@@ -320,6 +320,14 @@ class SyncService {
       await transcripts.deleteAllSegments(id);
       await transcripts.insertSegments(segments);
       await transcripts.updateFields(id, {'full_text': fullText}, nowMs: incoming.updatedAt);
+      // Photos come back too (restore after reinstall / second device).
+      for (final a in await remote.fetchAttachments(id)) {
+        if (await outbox.hasPending(EntityType.attachment, a.id)) continue;
+        final existing = await attachments.getById(a.id);
+        if (existing == null || existing.uploadState != UploadState.uploaded) {
+          await attachments.upsert(a);
+        }
+      }
     } catch (e, st) {
       Log.e(_tag, 'apply transcript', e, st);
     }

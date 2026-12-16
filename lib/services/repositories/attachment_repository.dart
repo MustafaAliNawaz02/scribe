@@ -70,6 +70,30 @@ class AttachmentRepository {
     if (local != null && File(local).existsSync()) File(local).deleteSync();
   }
 
+  /// Updates the caption; an uploaded photo re-syncs its Firestore doc.
+  Future<void> setCaption(Attachment a, String caption) async {
+    if (caption.length > ImageConstants.captionMax) {
+      throw const ValidationException('Caption must be at most ${ImageConstants.captionMax} characters');
+    }
+    final updated = Attachment(
+      id: a.id,
+      transcriptId: a.transcriptId,
+      localPath: a.localPath,
+      storagePath: a.storagePath,
+      downloadUrl: a.downloadUrl,
+      caption: caption.trim().isEmpty ? null : caption.trim(),
+      width: a.width,
+      height: a.height,
+      sizeBytes: a.sizeBytes,
+      uploadState: a.uploadState,
+      createdAt: a.createdAt,
+    );
+    await db.transaction(() async {
+      await dao.upsert(updated);
+      await outbox.enqueue(EntityType.attachment, a.id, OutboxOp.upsert);
+    });
+  }
+
   /// Retry a failed upload.
   Future<void> retryUpload(Attachment a) => outbox.enqueue(EntityType.attachment, a.id, OutboxOp.upsert);
 }

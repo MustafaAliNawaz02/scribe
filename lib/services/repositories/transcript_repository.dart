@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:uuid/uuid.dart';
 
@@ -100,6 +101,22 @@ class TranscriptRepository {
     final text = await _dao.joinedText(transcriptId);
     final words = text.trim().isEmpty ? 0 : text.trim().split(RegExp(r'\s+')).length;
     await _dao.updateFields(transcriptId, {'full_text': text, 'word_count': words});
+  }
+
+  /// "Delete original video": frees space, keeps the compressed audio.
+  /// Returns the number of bytes freed.
+  Future<int> deleteOriginalMedia(String id) async {
+    final t = await _dao.getById(id);
+    final path = t?.originalMediaPath;
+    if (path == null) return 0;
+    final file = File(path);
+    var freed = 0;
+    if (file.existsSync()) {
+      freed = file.lengthSync();
+      file.deleteSync();
+    }
+    await _dao.updateFields(id, {'original_media_path': null});
+    return freed;
   }
 
   /// Called by the job service when a transcript reaches `done`.

@@ -30,6 +30,23 @@ class NotificationService {
         ?.requestNotificationsPermission();
   }
 
+  /// Payload of the notification that launched the app, if any.
+  Future<String?> launchPayload() async {
+    try {
+      final details = await _plugin.getNotificationAppLaunchDetails();
+      if (details?.didNotificationLaunchApp ?? false) {
+        return details!.notificationResponse?.payload;
+      }
+    } catch (e, st) {
+      Log.e(_tag, 'Launch details unavailable', e, st);
+    }
+    return null;
+  }
+
+  /// Shows a push message that arrived while the app was in the foreground.
+  Future<void> showRemote(String title, String body, String? payload) =>
+      _show(title, body, payload ?? '');
+
   Future<void> showTranscriptReady(String transcriptId, String title) => _show(
         'Transcript ready',
         title,

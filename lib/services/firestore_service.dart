@@ -225,6 +225,27 @@ class FirestoreService {
         'createdAt': ts(a.createdAt),
       });
 
+  /// Attachments of a pulled transcript (already uploaded, so state = uploaded).
+  Future<List<Attachment>> fetchAttachments(String transcriptId) async {
+    final snap = await transcripts.doc(transcriptId).collection('attachments').get();
+    return [
+      for (final d in snap.docs)
+        if (d.data()['downloadUrl'] is String)
+          Attachment(
+            id: d.id,
+            transcriptId: transcriptId,
+            storagePath: d.data()['storagePath'] as String? ?? '',
+            downloadUrl: d.data()['downloadUrl'] as String,
+            caption: d.data()['caption'] as String?,
+            width: d.data()['width'] as int?,
+            height: d.data()['height'] as int?,
+            sizeBytes: d.data()['sizeBytes'] as int?,
+            uploadState: UploadState.uploaded,
+            createdAt: ms(d.data()['createdAt']),
+          ),
+    ];
+  }
+
   Future<void> deleteAttachment(String transcriptId, String id) =>
       transcripts.doc(transcriptId).collection('attachments').doc(id).delete();
 

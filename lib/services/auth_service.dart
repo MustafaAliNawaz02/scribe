@@ -23,6 +23,9 @@ class AuthService {
   Stream<User?> get authStateChanges => _auth.authStateChanges();
   User? get currentUser => _auth.currentUser;
 
+  /// Also fires on profile changes (name, photo, email).
+  Stream<User?> get userChanges => _auth.userChanges();
+
   Future<void> register(String name, String email, String password) async {
     final cred = await _auth.createUserWithEmailAndPassword(
         email: email.trim(), password: password);

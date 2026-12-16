@@ -208,15 +208,30 @@ class TranscriptionJobService {
       final chunks = await _prepare(t);
       await _transcribe(id, chunks);
       await _finish(id);
-    } on CancelledException {
-      await dao.updateFields(id, {'status': TranscriptStatus.cancelled.name, 'status_message': 'Cancelled'});
     } catch (e, st) {
-      Log.e(_tag, 'Job $id failed', e, st);
-      await _fail(id, t.title, e);
+      if (!_started) {
+        // Stopped by logout/dispose, not by the user: leave it resumable.
+        await _requeueAfterStop(id);
+      } else if (e is CancelledException) {
+        await dao.updateFields(id, {'status': TranscriptStatus.cancelled.name, 'status_message': 'Cancelled'});
+      } else {
+        Log.e(_tag, 'Job $id failed', e, st);
+        await _fail(id, t.title, e);
+      }
     } finally {
       _currentId = null;
       _cancelSignal = null;
       _cancelled.remove(id);
+    }
+  }
+
+  /// The database may already be closed during logout; start() also resets
+  /// interrupted rows, so a failed write here is harmless.
+  Future<void> _requeueAfterStop(String id) async {
+    try {
+      await dao.updateFields(id, {'status': TranscriptStatus.queued.name, 'status_message': null});
+    } catch (e) {
+      Log.d(_tag, 'Could not requeue $id after stop: $e');
     }
   }
 
@@ -309,7 +324,7 @@ class TranscriptionJobService {
         await dao.updateFields(id, {
           'chunks_done': i + 1,
           'progress': progress,
-          if (i == 0 || t.detectedLanguage == null) 'detected_language': result.language,
+          if (i == 0) 'detected_language': result.language,
         });
       });
       _progress(id, t.title, progress, persist: false);

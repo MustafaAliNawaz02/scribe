@@ -50,6 +50,23 @@ class PresetRepository {
         await _outbox.enqueue(EntityType.preset, id, OutboxOp.delete);
       });
 
+  /// Saves a new order (drag to reorder); only changed rows are written.
+  Future<void> reorder(List<PromptPreset> ordered) async {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    for (var i = 0; i < ordered.length; i++) {
+      final p = ordered[i];
+      if (p.sortOrder == i) continue;
+      await _save(PromptPreset(
+        id: p.id,
+        name: p.name,
+        body: p.body,
+        sortOrder: i,
+        createdAt: p.createdAt,
+        updatedAt: now,
+      ));
+    }
+  }
+
   /// "Restore defaults": adds any default preset whose name is missing.
   Future<void> restoreDefaults() async {
     for (final d in DefaultPresets.all) {

@@ -71,6 +71,21 @@ class Validators {
     return null;
   }
 
+  static final RegExp _tag = RegExp(r'^[\p{L}\p{N} _-]{1,24}$', unicode: true);
+
+  /// At most 10 tags, each 1-24 letters/digits/space/_/-, no duplicates.
+  static String? tags(List<String> tags) {
+    if (tags.length > 10) return 'At most 10 tags';
+    for (final t in tags) {
+      if (!_tag.hasMatch(t)) return 'Invalid tag "$t"';
+    }
+    if (tags.map((t) => t.toLowerCase()).toSet().length != tags.length) return 'Duplicate tags';
+    return null;
+  }
+
+  static String? maxLength(String? v, int max, String field) =>
+      (v?.length ?? 0) > max ? '$field must be at most $max characters' : null;
+
   static String? groqKey(String? v) {
     final value = v?.trim() ?? '';
     if (!value.startsWith('gsk_') || value.length < 20) {

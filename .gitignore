@@ -54,3 +54,6 @@ android/key.properties
 firebase-debug.log
 
 android/.kotlin/
+
+# drift codegen (CI regenerates)
+*.g.dart
