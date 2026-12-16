@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/outbox_item.dart';
 import '../models/sync_status.dart';
+import '../services/storage_service.dart';
 import '../services/sync_service.dart';
 import 'db_providers.dart';
 
@@ -15,6 +16,7 @@ final syncServiceProvider = Provider<SyncService>((ref) {
     folders: ref.watch(folderDaoProvider),
     presets: ref.watch(presetDaoProvider),
     attachments: ref.watch(attachmentDaoProvider),
+    files: SupabaseStorageService(),
   );
   service.start();
   ref.onDispose(service.dispose);

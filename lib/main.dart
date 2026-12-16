@@ -1,8 +1,10 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app.dart';
 import 'firebase_options.dart';
@@ -12,6 +14,7 @@ import 'services/foreground_service_controller.dart';
 import 'services/notification_service.dart';
 import 'services/auth_service.dart';
 import 'services/settings_service.dart';
+import 'utils/env.dart';
 import 'utils/logger.dart';
 
 Future<void> main() async {
@@ -25,6 +28,12 @@ Future<void> main() async {
 
   ForegroundServiceController.initCommunicationPort();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  // Firebase is the identity provider: Supabase requests carry the Firebase ID token.
+  await Supabase.initialize(
+    url: Env.supabaseUrl,
+    anonKey: Env.supabaseAnonKey,
+    accessToken: () async => FirebaseAuth.instance.currentUser?.getIdToken(),
+  );
   final prefs = await SharedPreferences.getInstance();
 
   // Firebase persists sessions; honour "remember me" explicitly (plan 7.5).

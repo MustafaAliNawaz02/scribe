@@ -180,3 +180,14 @@ class ExportConstants {
   static const String fontArabicAsset = 'assets/fonts/NotoNaskhArabic-Regular.ttf';
   static const int minSendMaxChars = 5000;
 }
+
+class ImageConstants {
+  const ImageConstants._();
+
+  static const String bucket = 'attachments';
+  static const int maxEdge = 1600;
+  static const int avatarEdge = 512;
+  static const int jpegQuality = 80;
+  static const int maxPick = 10;
+  static const int captionMax = 200;
+}

@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../services/foreground_service_controller.dart';
+import '../services/image_service.dart';
+import '../services/repositories/attachment_repository.dart';
 import '../services/media_processing_service.dart';
 import '../services/notification_service.dart';
 import '../services/transcription_job_service.dart';
@@ -38,3 +40,14 @@ final jobServiceProvider = Provider<TranscriptionJobService>((ref) {
 
 final activeJobsProvider =
     StreamProvider((ref) => ref.watch(transcriptRepositoryProvider).watchActive());
+
+final imageServiceProvider = Provider((ref) => ImageService());
+
+final attachmentRepositoryProvider = Provider((ref) => AttachmentRepository(
+      uid: ref.watch(currentUidProvider)!,
+      db: ref.watch(databaseProvider),
+      dao: ref.watch(attachmentDaoProvider),
+      outbox: ref.watch(outboxDaoProvider),
+      images: ref.watch(imageServiceProvider),
+      docsDir: getApplicationDocumentsDirectory,
+    ));
